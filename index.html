@@ -1,0 +1,2985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Xenz Sky Boost (1-Minute Ultra-Challenge Edition) — Vetoquinol Xenz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background: #0f172a;
+      touch-action: manipulation;
+    }
+
+    .font-game {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    #game-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0284c7 0%, #38bdf8 48%, #fef08a 83%, #4ade80 100%);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Prevent inner icons/labels inside role buttons from swallowing clicks/touches */
+    .role-toggle-btn > span {
+      pointer-events: none;
+    }
+
+    /* Bottom-Center Interactive Xenz Bottle Launcher */
+    #bottle-launcher-zone {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: auto;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #xenz-bottle-btn {
+      position: relative;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: transform 0.07s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.08s ease;
+      filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.42));
+      outline: none;
+    }
+
+    #xenz-bottle-btn:active,
+    #xenz-bottle-btn.squish {
+      transform: scale(0.87, 1.1) translateY(4px);
+    }
+
+    #xenz-bottle-btn.recharging {
+      opacity: 0.78;
+      filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.35)) grayscale(0.2);
+    }
+
+    @keyframes pulseRing {
+      0% {
+        transform: translate(-50%, -50%) scale(0.84);
+        opacity: 0.88;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1.48);
+        opacity: 0;
+      }
+    }
+
+    .tap-ring {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      width: 112px;
+      height: 112px;
+      border-radius: 9999px;
+      border: 3px solid rgba(254, 240, 138, 0.92);
+      pointer-events: none;
+      animation: pulseRing 1.45s infinite ease-out;
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .bob-anim {
+      animation: floatBob 2s ease-in-out infinite;
+    }
+
+    /* Talking Cow Finale Mouth & Head Bob Animation */
+    @keyframes cowSpeakJaw {
+      0%, 100% { transform: scaleY(0.28); }
+      35% { transform: scaleY(1.15); }
+      65% { transform: scaleY(0.55); }
+      85% { transform: scaleY(1.05); }
+    }
+
+    @keyframes cowHeadNod {
+      0%, 100% { transform: rotate(-2deg) translateY(0px); }
+      50% { transform: rotate(2.5deg) translateY(-2px); }
+    }
+
+    .cow-speaking #cow-jaw-group {
+      transform-box: fill-box;
+      transform-origin: center top;
+      animation: cowSpeakJaw 0.32s ease-in-out infinite;
+    }
+
+    .cow-speaking #cow-head-group {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: cowHeadNod 0.55s ease-in-out infinite;
+    }
+
+    .hud-glass {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.98);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+    }
+
+    .custom-scroll {
+      -webkit-overflow-scrolling: touch;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrapper">
+    <!-- Main HTML5 Arcade Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- TOP HUD BAR -->
+    <div id="hud-top" class="absolute top-0 left-0 right-0 z-20 p-2.5 flex flex-col gap-1.5 pointer-events-none select-none">
+      <div class="flex items-center justify-between gap-1.5">
+        <!-- Score Pill -->
+        <div class="hud-glass rounded-2xl px-2.5 py-1.5 flex items-center gap-1.5">
+          <span class="text-base sm:text-lg">⚡</span>
+          <div>
+            <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-500 leading-none">Score</div>
+            <div id="hud-score" class="font-game text-base sm:text-xl font-bold text-blue-900 leading-tight">0</div>
+          </div>
+        </div>
+
+        <!-- Strict 1:00 -> 0:00 Countdown Pill -->
+        <div id="timer-pill" class="hud-glass rounded-2xl px-3 py-1.5 flex flex-col items-center min-w-[74px] transition-colors">
+          <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-500 leading-none">Time Left</div>
+          <div id="hud-timer" class="font-game text-base sm:text-xl font-bold text-orange-600 leading-tight">1:00</div>
+        </div>
+
+        <!-- Cattle Recharged + Records + Lock + Audio Mute/Unmute -->
+        <div class="flex items-center gap-1.5 pointer-events-auto">
+          <div class="hud-glass rounded-2xl px-2.5 py-1.5 flex items-center gap-1">
+            <span class="text-base sm:text-lg">🐄</span>
+            <div>
+              <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-500 leading-none">Charged</div>
+              <div id="hud-cows" class="font-game text-base sm:text-xl font-bold text-emerald-600 leading-tight">0</div>
+            </div>
+          </div>
+
+          <button id="open-records-hud-btn" type="button" aria-label="View Saved Field Records"
+            class="hud-glass rounded-2xl px-2 h-10 flex items-center gap-1 text-xs font-extrabold text-slate-800 active:scale-90 transition-transform cursor-pointer">
+            <span>📋</span>
+            <span id="hud-record-count" class="bg-blue-800 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+
+          <button id="lock-game-hud-btn" type="button" aria-label="Lock Field Game" title="Lock Field Game"
+            class="hud-glass rounded-2xl px-2 h-10 flex items-center gap-1 text-[11px] font-extrabold text-slate-800 hover:text-red-700 active:scale-90 transition-transform cursor-pointer">
+            <span>🔒</span>
+            <span class="hidden sm:inline">Lock Game</span>
+          </button>
+
+          <button id="sound-toggle-btn" type="button" aria-label="Mute or Unmute Audio"
+            class="hud-glass rounded-2xl w-10 h-10 flex items-center justify-center text-lg active:scale-90 transition-transform cursor-pointer">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- 4-Day Xenz Protocol Progress Bar -->
+      <div class="hud-glass rounded-2xl px-2.5 py-1.5 flex items-center justify-between gap-1.5">
+        <div class="flex items-center gap-1 shrink-0">
+          <span class="inline-block w-2 h-2 rounded-full bg-red-600 animate-pulse"></span>
+          <span class="text-[10px] font-black text-slate-800 uppercase tracking-tight">4-Day Xenz:</span>
+        </div>
+        <div class="grid grid-cols-4 gap-1 flex-1 max-w-[235px]">
+          <div id="day-step-1" class="h-6 rounded-lg bg-slate-200/90 border border-slate-300 flex flex-col items-center justify-center leading-none transition-all">
+            <span class="text-[9px] font-black text-slate-700">D1</span>
+            <span class="text-[7.5px] font-bold text-slate-500">200ml BID</span>
+          </div>
+          <div id="day-step-2" class="h-6 rounded-lg bg-slate-200/90 border border-slate-300 flex flex-col items-center justify-center leading-none transition-all">
+            <span class="text-[9px] font-black text-slate-700">D2</span>
+            <span class="text-[7.5px] font-bold text-slate-500">200ml BID</span>
+          </div>
+          <div id="day-step-3" class="h-6 rounded-lg bg-slate-200/90 border border-slate-300 flex flex-col items-center justify-center leading-none transition-all">
+            <span class="text-[9px] font-black text-slate-700">D3</span>
+            <span class="text-[7.5px] font-bold text-slate-500">100ml OD</span>
+          </div>
+          <div id="day-step-4" class="h-6 rounded-lg bg-slate-200/90 border border-slate-300 flex flex-col items-center justify-center leading-none transition-all">
+            <span class="text-[9px] font-black text-slate-700">D4</span>
+            <span class="text-[7.5px] font-bold text-slate-500">100ml OD</span>
+          </div>
+        </div>
+        <span id="streak-badge" class="text-[10px] font-black text-orange-700 bg-orange-100 border border-orange-300 px-2 py-0.5 rounded-lg shrink-0">0/4</span>
+      </div>
+
+      <!-- Active Player & Gift Pace Strip -->
+      <div class="flex items-center justify-between gap-1.5 px-1">
+        <div id="active-player-bar" class="hidden bg-blue-950/85 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow truncate max-w-[64%]">
+          <span id="active-player-label">Player</span>
+        </div>
+        <div id="live-tier-pill" class="ml-auto bg-slate-900/80 text-amber-300 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow">
+          🥉 Bronze Pace
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM-CENTER TAPPABLE VETOQUINOL XENZ BOTTLE WITH 0.35s POUR COOLDOWN GAUGE -->
+    <div id="bottle-launcher-zone">
+      <div id="tap-prompt-pill" class="mb-1 px-3 py-0.5 rounded-full bg-red-600 text-white font-game text-xs font-bold tracking-wide shadow-md border-2 border-white bob-anim pointer-events-none">
+        🎯 TIME YOUR TAP! (+25 / ★+60 • MISS -10)
+      </div>
+
+      <!-- 0.35s Bottle Energy Recharge Meter -->
+      <div class="w-24 h-2 rounded-full bg-slate-900/75 border border-white/80 overflow-hidden mb-1 shadow pointer-events-none">
+        <div id="cooldown-bar-fill" class="h-full w-full bg-emerald-400 transition-none"></div>
+      </div>
+
+      <button id="xenz-bottle-btn" type="button" aria-label="Tap Vetoquinol Xenz bottle to fire golden energy stream">
+        <div class="tap-ring"></div>
+        <!-- Detailed Vetoquinol Xenz Packshot SVG -->
+        <svg width="90" height="148" viewBox="0 0 120 198" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="capGrad" x1="25" y1="8" x2="95" y2="62" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FF5500"/>
+              <stop offset="45%" stop-color="#E61E00"/>
+              <stop offset="100%" stop-color="#991B1B"/>
+            </linearGradient>
+            <linearGradient id="bodyGrad" x1="16" y1="64" x2="104" y2="188" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F8FAFC"/>
+              <stop offset="55%" stop-color="#FFFFFF"/>
+              <stop offset="100%" stop-color="#CBD5E1"/>
+            </linearGradient>
+            <radialGradient id="redDisc" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#EF4444"/>
+              <stop offset="70%" stop-color="#DC2626"/>
+              <stop offset="100%" stop-color="#991B1B"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Base Foot -->
+          <path d="M22 174 H98 L93 188 C91 193 84 195 60 195 C36 195 29 193 27 188 L22 174 Z" fill="#CBD5E1" stroke="#94A3B8" stroke-width="1.5"/>
+          <!-- Main White Bottle Body -->
+          <rect x="20" y="62" width="80" height="114" rx="8" fill="url(#bodyGrad)" stroke="#CBD5E1" stroke-width="1.5"/>
+          <!-- Top Red Accent Line & Chevron -->
+          <rect x="20" y="68" width="80" height="3.5" fill="#DC2626"/>
+          <path d="M55 71.5 L60 76 L65 71.5 Z" fill="#DC2626"/>
+          <!-- Blue XENZ Logo + Red Lightning Z -->
+          <text x="25" y="92" font-family="Inter, Arial, sans-serif" font-weight="900" font-style="italic" font-size="19.5" fill="#0038A8" letter-spacing="-0.6">XEN</text>
+          <path d="M71 77 H89 L76 92 H92" stroke="#0038A8" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <polygon points="82,73 94,73 86,83 95,83 78,96 83,85 75,85" fill="#EF4444"/>
+          <!-- Label Subtitle -->
+          <text x="60" y="102" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="6.1" fill="#DC2626">ORAL ROUTE • 4-DAY BOOST</text>
+          <text x="60" y="109.5" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="5.3" fill="#334155">Gluconeogenic Precursors</text>
+          <!-- Red & Blue Circular Target Motif -->
+          <circle cx="60" cy="134" r="20.5" fill="url(#redDisc)"/>
+          <circle cx="60" cy="134" r="9" fill="#0038A8" stroke="#FFFFFF" stroke-width="1.8"/>
+          <ellipse cx="74" cy="129" rx="3.1" ry="1.7" fill="#FFFFFF"/>
+          <circle cx="77.2" cy="128" r="1.2" fill="#FFFFFF"/>
+          <ellipse cx="74" cy="140" rx="3.1" ry="1.7" fill="#FFFFFF"/>
+          <circle cx="77.2" cy="139" r="1.2" fill="#FFFFFF"/>
+          <!-- 600 ml / 1 L Badge -->
+          <text x="60" y="161.5" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="6.4" fill="#DC2626">600 ml / 1 L</text>
+          <!-- Vetoquinol Green Oval -->
+          <ellipse cx="60" cy="169.5" rx="19" ry="5.5" fill="none" stroke="#16A34A" stroke-width="1.5"/>
+          <text x="60" y="171.5" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="6.2" fill="#15803D">vetoquinol</text>
+          <!-- Bright Red Dome Cap -->
+          <path d="M21 62 L29 16 C31 9 38 6 60 6 C82 6 89 9 91 16 L99 62 Z" fill="url(#capGrad)" stroke="#7F1D1D" stroke-width="1.2"/>
+          <path d="M35 16 C36 12 41 11 46 11 L42 56 L30 56 Z" fill="#FFFFFF" fill-opacity="0.35"/>
+          <ellipse cx="76" cy="24" rx="4" ry="12" transform="rotate(-10 76 24)" fill="#FFFFFF" fill-opacity="0.18"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- 0. SALES EXECUTIVE FIELD ACCESS PASSWORD LOCK OVERLAY -->
+    <div id="password-lock-overlay" class="absolute inset-0 z-40 bg-slate-950/90 backdrop-blur-md overflow-y-auto custom-scroll p-3 sm:p-4 flex items-center justify-center">
+      <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 text-center shadow-2xl border-4 border-blue-800 my-auto">
+        <div class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-900 border border-blue-200 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider mb-2">
+          <span>🛡️ Vetoquinol Field Team</span>
+          <span>•</span>
+          <span>Authorized Access</span>
+        </div>
+
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-900 to-blue-700 text-white flex items-center justify-center text-2xl shadow-lg mb-2 border-2 border-amber-300">
+          🔐
+        </div>
+
+        <h1 class="font-game text-2xl sm:text-3xl font-bold text-blue-950 tracking-tight leading-tight">
+          Xenz Sky Boost <span class="text-orange-600">— Field Access</span>
+        </h1>
+        <p class="text-xs font-semibold text-slate-600 mt-1">
+          Enter your Sales Executive Access Password to unlock the 1-minute customer challenge.
+        </p>
+
+        <!-- Unlock Form -->
+        <form id="passcode-unlock-form" novalidate class="mt-4 bg-slate-50 rounded-2xl p-3.5 border border-slate-200 text-left space-y-2.5">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="se-passcode-input" class="block text-[11px] font-extrabold text-slate-800">
+                Sales Executive Access Password <span class="text-red-600">*</span>
+              </label>
+            </div>
+
+            <div class="relative flex items-center">
+              <input id="se-passcode-input" name="sePasscode" type="password" autocomplete="off"
+                placeholder="Enter field password"
+                class="w-full pr-16 pl-3 py-2.5 text-sm font-bold tracking-wider rounded-xl border-2 border-slate-300 bg-white focus:outline-none focus:border-blue-700 transition-colors" />
+              <button id="toggle-passcode-vis-btn" type="button" aria-label="Show or Hide Passcode"
+                class="absolute right-2 px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-extrabold cursor-pointer">
+                👁️ Show
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="se-name-input" class="block text-[11px] font-extrabold text-slate-800 mb-1">
+              Name of SE <span class="text-red-600">*</span>
+            </label>
+            <input id="se-name-input" name="seName" type="text" maxlength="60" autocomplete="name"
+              placeholder="e.g., Rahul Sharma 4521"
+              class="w-full px-3 py-2.5 text-sm font-bold rounded-xl border-2 border-slate-300 bg-white focus:outline-none focus:border-blue-700 transition-colors" />
+            <div class="text-[10px] font-semibold text-slate-500 mt-0.5">Your name (and employee code if you have one).</div>
+          </div>
+
+          <div id="passcode-error-msg" role="alert"
+            class="hidden text-[11px] font-extrabold text-red-700 bg-red-50 border border-red-300 rounded-xl px-2.5 py-1.5">
+            ⚠️ Incorrect passcode. Please enter the authorized Sales Executive passcode.
+          </div>
+
+          <button id="unlock-game-btn" type="submit"
+            class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-blue-800 via-blue-700 to-orange-600 hover:from-blue-900 hover:to-orange-700 text-white font-game text-lg sm:text-xl font-bold shadow-lg shadow-blue-900/25 active:scale-95 transition-all cursor-pointer border-2 border-blue-200">
+            🔓 UNLOCK FIELD GAME ▶
+          </button>
+        </form>
+
+        <!-- Optional HQ / SE Custom Passcode Drawer -->
+        <div class="mt-3 pt-2.5 border-t border-slate-200 text-left">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold text-slate-500">HQ / Territory Passcode Control</span>
+            <button id="toggle-change-passcode-btn" style="display:none" type="button"
+              class="text-[11px] font-extrabold text-blue-700 hover:underline cursor-pointer">
+              ⚙️ Change Passcode
+            </button>
+          </div>
+
+          <div id="change-passcode-panel" class="hidden mt-2 bg-blue-50/70 border border-blue-200 rounded-2xl p-3 space-y-2">
+            <div class="text-[10px] font-extrabold text-blue-950 uppercase tracking-wider">
+              Set Custom Territory / HQ Passcode
+            </div>
+            <input id="current-passcode-verify" type="password" autocomplete="off"
+              placeholder="Current passcode"
+              class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-blue-700" />
+            <input id="new-passcode-input" type="text" autocomplete="off"
+              placeholder="New passcode (min 4 characters)"
+              class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-blue-700" />
+            <div class="flex gap-2">
+              <button id="save-new-passcode-btn" type="button"
+                class="flex-1 py-1.5 px-3 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-extrabold text-xs cursor-pointer">
+                Save Passcode
+              </button>
+              <button id="reset-default-passcode-btn" type="button"
+                class="py-1.5 px-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-[11px] cursor-pointer">
+                Reset Default
+              </button>
+            </div>
+            <div id="passcode-change-status" class="hidden text-[11px] font-bold rounded-xl px-2.5 py-1"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. PRE-GAME PLAYER REGISTRATION & MANDATORY CONSENT OVERLAY -->
+    <div id="start-overlay" class="hidden absolute inset-0 z-30 bg-slate-900/80 backdrop-blur-sm overflow-y-auto custom-scroll p-3 sm:p-4 flex items-start sm:items-center justify-center">
+      <div class="bg-white rounded-3xl max-w-md w-full p-4 sm:p-5 text-center shadow-2xl border-4 border-orange-500 my-auto">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="inline-flex items-center gap-1 bg-red-50 text-red-800 border border-red-200 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider">
+            Vetoquinol Xenz • Ultra-Challenge 60s
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button id="open-records-start-btn" type="button"
+              class="text-[11px] font-extrabold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-1 rounded-full cursor-pointer transition-colors">
+              📋 Records (<span id="start-record-count">0</span>)
+            </button>
+            <button id="lock-game-start-btn" type="button"
+              class="text-[11px] font-extrabold bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-700 border border-slate-300 px-2.5 py-1 rounded-full cursor-pointer transition-colors">
+              🔒 Lock Game
+            </button>
+          </div>
+        </div>
+
+        <h1 class="font-game text-2xl sm:text-3xl font-bold text-blue-950 tracking-tight leading-tight">
+          XENZ <span class="text-orange-600">SKY BOOST</span>
+        </h1>
+        <p class="text-[11px] sm:text-xs font-semibold text-slate-600 mt-0.5">
+          1-Minute Ultra-Challenge • Qualify for Head Office Gifts!
+        </p>
+
+        <!-- Compact Head Office Gift Target Strip -->
+        <div class="mt-2 grid grid-cols-3 gap-1.5 text-[10px] font-extrabold">
+          <div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-xl py-1 px-1">
+            🥇 Gold: ≥ 650
+          </div>
+          <div class="bg-slate-100 border border-slate-300 text-slate-800 rounded-xl py-1 px-1">
+            🥈 Silver: ≥ 400
+          </div>
+          <div class="bg-orange-50 border border-orange-200 text-orange-900 rounded-xl py-1 px-1">
+            🥉 Bronze: &lt; 400
+          </div>
+        </div>
+
+        <!-- Mandatory Registration Form -->
+        <form id="registration-form" novalidate class="mt-2.5 bg-slate-50 rounded-2xl p-3 border border-slate-200 text-left space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-black uppercase tracking-wider text-slate-800">
+              📝 Player Registration <span class="text-red-600">*</span>
+            </span>
+            <button id="clear-form-btn" type="button" class="text-[11px] font-bold text-blue-700 hover:underline px-1.5 py-0.5 cursor-pointer">
+              Reset Form
+            </button>
+          </div>
+
+          <!-- Select Role Toggle Buttons (Doctor / Retailer) -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="block text-[10px] font-bold text-slate-700">Select Role <span class="text-red-600">*</span></span>
+              <span id="selected-role-badge" class="text-[10px] font-extrabold text-blue-800 bg-blue-100 border border-blue-200 px-2 py-0.5 rounded-full">
+                Selected: Doctor
+              </span>
+            </div>
+            <input type="hidden" id="player-role" name="playerRole" value="Doctor" />
+            <div id="role-toggle-group" class="grid grid-cols-2 gap-2" role="group" aria-label="Select Role">
+              <button type="button" id="role-doctor-btn" data-role="Doctor" aria-pressed="true"
+                class="role-toggle-btn py-2.5 px-3 rounded-xl border-2 border-blue-700 bg-blue-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer">
+                <span>🩺</span>
+                <span>Doctor</span>
+                <span id="role-doctor-check" class="text-xs font-black">✓</span>
+              </button>
+              <button type="button" id="role-retailer-btn" data-role="Retailer" aria-pressed="false"
+                class="role-toggle-btn py-2.5 px-3 rounded-xl border-2 border-slate-300 bg-white text-slate-700 hover:border-orange-400 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                <span>🏪</span>
+                <span>Retailer</span>
+                <span id="role-retailer-check" class="hidden text-xs font-black">✓</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Player Name -->
+          <div>
+            <label for="player-name" class="block text-[10px] font-bold text-slate-700 mb-0.5">Player Name <span class="text-red-600">*</span></label>
+            <input id="player-name" name="playerName" type="text" autocomplete="name" placeholder="e.g., Dr. Deshmukh / Om Medical"
+              class="w-full px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl border-2 border-slate-300 bg-white focus:outline-none focus:border-orange-500 transition-colors" />
+          </div>
+
+          <!-- HQ & Zone -->
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="player-hq" class="block text-[10px] font-bold text-slate-700 mb-0.5">HQ <span class="text-red-600">*</span></label>
+              <input id="player-hq" name="playerHq" type="text" autocomplete="address-level2" placeholder="e.g., Thane HQ"
+                class="w-full px-2.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border-2 border-slate-300 bg-white focus:outline-none focus:border-orange-500 transition-colors" />
+            </div>
+            <div>
+              <label for="player-zone" class="block text-[10px] font-bold text-slate-700 mb-0.5">Zone <span class="text-red-600">*</span></label>
+              <input id="player-zone" name="playerZone" type="text" autocomplete="address-level1" placeholder="e.g., West Zone"
+                class="w-full px-2.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border-2 border-slate-300 bg-white focus:outline-none focus:border-orange-500 transition-colors" />
+            </div>
+          </div>
+
+          <!-- Mobile Number -->
+          <div>
+            <div class="flex items-center justify-between mb-0.5">
+              <label for="player-mobile" class="block text-[10px] font-bold text-slate-700">Mobile Number <span class="text-red-600">*</span></label>
+              <span id="mobile-digit-hint" class="text-[10px] font-bold text-slate-500">0 / 10 digits</span>
+            </div>
+            <input id="player-mobile" name="playerMobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g., 9876543210"
+              class="w-full px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl border-2 border-slate-300 bg-white focus:outline-none focus:border-orange-500 transition-colors" />
+          </div>
+
+          <!-- Consent Tick Mark Checkbox -->
+          <label for="player-consent" id="consent-label-box"
+            class="flex items-start gap-2.5 p-2.5 rounded-xl border-2 border-slate-300 bg-white hover:border-blue-400 transition-colors cursor-pointer select-none">
+            <input id="player-consent" name="playerConsent" type="checkbox"
+              class="mt-0.5 w-4 h-4 rounded accent-emerald-600 border-slate-400 shrink-0 cursor-pointer" />
+            <span class="text-[11px] font-bold text-slate-700 leading-snug">
+              I give consent to record my details and game score for Vetoquinol Xenz field activity tracking. <span class="text-red-600">*</span>
+            </span>
+          </label>
+
+          <!-- Live Validation Status Pill -->
+          <div id="validation-message" role="status" aria-live="polite"
+            class="text-[11px] font-bold text-slate-700 bg-blue-50 border border-blue-200 rounded-xl px-2.5 py-1.5">
+            Fill Name, HQ, Zone, 10-digit Mobile &amp; tick Consent to unlock Start.
+          </div>
+
+          <!-- START 1-MINUTE GAME BUTTON (Disabled until all fields + consent are valid) -->
+          <button id="start-timed-btn" type="submit" disabled aria-disabled="true"
+            class="w-full py-3.5 px-4 rounded-2xl bg-slate-300 text-slate-500 font-game text-lg sm:text-xl font-bold shadow-none transition-all border-2 border-slate-300 flex items-center justify-center gap-2 cursor-not-allowed opacity-75">
+            <span>🔒 START 1-MINUTE GAME ▶</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 3. END-OF-GAME TALKING COW FINALE SCORECARD AT 0:00 -->
+    <div id="gameover-overlay" class="hidden absolute inset-0 z-30 bg-slate-900/85 backdrop-blur-sm overflow-y-auto custom-scroll p-3 sm:p-4 flex items-start sm:items-center justify-center">
+      <div class="bg-white rounded-3xl max-w-md w-full p-4 sm:p-5 text-center shadow-2xl border-4 border-orange-500 my-auto">
+        <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+          <span class="bg-red-100 text-red-800 px-2.5 py-0.5 rounded-full font-extrabold">⏱️ Time Up (0:00)</span>
+          <span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-extrabold">💾 Saved to Phone</span>
+        </div>
+
+        <!-- Animated Talking Cow Mascot + Comic Speech Bubble + Vetoquinol Xenz Packshots -->
+        <div class="my-2 bg-gradient-to-b from-sky-50 via-amber-50 to-emerald-50 rounded-2xl p-2.5 border-2 border-orange-300 shadow-inner">
+          <!-- Comic Speech Bubble from the Talking Cow -->
+          <div class="relative bg-white border-2 border-blue-900 rounded-2xl px-3 py-2 mb-2 shadow-md">
+            <div class="text-[9px] font-black uppercase tracking-wider text-red-600 mb-0.5">
+              🐄 Vetoquinol Xenz Mascot Says:
+            </div>
+            <p class="font-game text-sm sm:text-base font-bold text-blue-950 leading-snug">
+              “When weakness gets intense, trust Vetoquinol Xenz!”
+            </p>
+            <!-- Speech bubble tail pointing toward Talking Cow -->
+            <div class="absolute -bottom-2 left-8 w-3.5 h-3.5 bg-white border-r-2 border-b-2 border-blue-900 transform rotate-45"></div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <!-- Animated Talking Cow SVG Mascot -->
+            <div id="talking-cow-mascot" class="flex flex-col items-center shrink-0">
+              <svg width="96" height="96" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Animated Talking Cow Mascot">
+                <!-- Glow Aura -->
+                <circle cx="60" cy="62" r="52" fill="#FEF08A" fill-opacity="0.55"/>
+                <!-- Superhero Red Cape -->
+                <path d="M26 70 Q12 88 22 104 L52 94 L88 104 Q102 88 86 70 Z" fill="#EF4444" stroke="#FACC15" stroke-width="2"/>
+                <!-- Torso -->
+                <ellipse cx="56" cy="92" rx="28" ry="20" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+                <ellipse cx="44" cy="90" rx="8" ry="6" fill="#1E293B"/>
+                <ellipse cx="68" cy="94" rx="7" ry="5" fill="#1E293B"/>
+                <!-- Gold XENZ Medallion -->
+                <circle cx="56" cy="84" r="9" fill="#FACC15" stroke="#B45309" stroke-width="2"/>
+                <text x="56" y="87.5" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="8.5" fill="#0038A8">⚡</text>
+
+                <!-- Animated Head & Jaw Group -->
+                <g id="cow-head-group">
+                  <!-- Ears -->
+                  <ellipse cx="26" cy="42" rx="11" ry="6" transform="rotate(-22 26 42)" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.4"/>
+                  <ellipse cx="26" cy="42" rx="6" ry="3" transform="rotate(-22 26 42)" fill="#FBCFE8"/>
+                  <ellipse cx="86" cy="42" rx="11" ry="6" transform="rotate(22 86 42)" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.4"/>
+                  <ellipse cx="86" cy="42" rx="6" ry="3" transform="rotate(22 86 42)" fill="#FBCFE8"/>
+
+                  <!-- Horns -->
+                  <path d="M36 28 Q30 14 42 18 L45 27 Z" fill="#FACC15" stroke="#92400E" stroke-width="2"/>
+                  <path d="M76 28 Q82 14 70 18 L67 27 Z" fill="#FACC15" stroke="#92400E" stroke-width="2"/>
+
+                  <!-- Upper Head -->
+                  <rect x="31" y="24" width="50" height="44" rx="22" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.6"/>
+                  <!-- Forehead Spot -->
+                  <ellipse cx="45" cy="33" rx="9" ry="6" fill="#1E293B"/>
+
+                  <!-- Happy Sparkling Eyes -->
+                  <circle cx="44" cy="45" r="4.2" fill="#0F172A"/>
+                  <circle cx="45.5" cy="43.5" r="1.5" fill="#FFFFFF"/>
+                  <circle cx="68" cy="45" r="4.2" fill="#0F172A"/>
+                  <circle cx="69.5" cy="43.5" r="1.5" fill="#FFFFFF"/>
+
+                  <!-- Animated Talking Muzzle & Jaw -->
+                  <g id="cow-jaw-group">
+                    <rect x="34" y="51" width="44" height="23" rx="11.5" fill="#FBCFE8" stroke="#1E293B" stroke-width="2.4"/>
+                    <!-- Nostrils -->
+                    <ellipse cx="47" cy="57" rx="2.3" ry="1.6" fill="#831843"/>
+                    <ellipse cx="65" cy="57" rx="2.3" ry="1.6" fill="#831843"/>
+                    <!-- Open Speaking Mouth + Tongue -->
+                    <ellipse cx="56" cy="66" rx="10" ry="6" fill="#881337"/>
+                    <ellipse cx="56" cy="68.5" rx="6.5" ry="3" fill="#FB7185"/>
+                  </g>
+                </g>
+              </svg>
+
+              <button id="replay-voice-btn" type="button"
+                class="mt-0.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-[10px] font-extrabold shadow active:scale-95 transition-all cursor-pointer">
+                <span>🐄🔊 Replay Talking Cow</span>
+              </button>
+            </div>
+
+            <!-- Vetoquinol Xenz 600 ml & 1 Litre Dual Packshot + 4-Day Protocol -->
+            <div class="flex-1 flex flex-col items-center">
+              <div class="flex items-end justify-center gap-2">
+                <!-- 600 ml Bottle -->
+                <div class="flex flex-col items-center">
+                  <svg width="46" height="78" viewBox="0 0 120 198" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Vetoquinol Xenz 600 ml bottle">
+                    <path d="M22 174 H98 L93 188 C91 193 84 195 60 195 C36 195 29 193 27 188 L22 174 Z" fill="#CBD5E1" stroke="#94A3B8" stroke-width="1.5"/>
+                    <rect x="20" y="62" width="80" height="114" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+                    <rect x="20" y="68" width="80" height="3.5" fill="#DC2626"/>
+                    <text x="25" y="92" font-family="Inter, Arial, sans-serif" font-weight="900" font-style="italic" font-size="19.5" fill="#0038A8" letter-spacing="-0.6">XEN</text>
+                    <path d="M71 77 H89 L76 92 H92" stroke="#0038A8" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <polygon points="82,73 94,73 86,83 95,83 78,96 83,85 75,85" fill="#EF4444"/>
+                    <circle cx="60" cy="134" r="20.5" fill="#DC2626"/>
+                    <circle cx="60" cy="134" r="9" fill="#0038A8" stroke="#FFFFFF" stroke-width="1.8"/>
+                    <ellipse cx="60" cy="169.5" rx="19" ry="5.5" fill="none" stroke="#16A34A" stroke-width="1.5"/>
+                    <text x="60" y="171.5" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="6.2" fill="#15803D">vetoquinol</text>
+                    <path d="M21 62 L29 16 C31 9 38 6 60 6 C82 6 89 9 91 16 L99 62 Z" fill="#E61E00" stroke="#7F1D1D" stroke-width="1.2"/>
+                    <path d="M35 16 C36 12 41 11 46 11 L42 56 L30 56 Z" fill="#FFFFFF" fill-opacity="0.34"/>
+                  </svg>
+                  <span class="text-[9px] font-black text-blue-900">600 ml</span>
+                </div>
+
+                <!-- 1 Litre Bottle -->
+                <div class="flex flex-col items-center">
+                  <svg width="54" height="90" viewBox="0 0 120 198" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Vetoquinol Xenz 1 Litre bottle">
+                    <path d="M20 174 H100 L95 189 C93 194 85 196 60 196 C35 196 27 194 25 189 L20 174 Z" fill="#CBD5E1" stroke="#94A3B8" stroke-width="1.5"/>
+                    <rect x="18" y="60" width="84" height="116" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+                    <rect x="18" y="67" width="84" height="4" fill="#DC2626"/>
+                    <text x="24" y="92" font-family="Inter, Arial, sans-serif" font-weight="900" font-style="italic" font-size="20" fill="#0038A8" letter-spacing="-0.6">XEN</text>
+                    <path d="M71 77 H89 L76 92 H92" stroke="#0038A8" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <polygon points="82,73 94,73 86,83 95,83 78,96 83,85 75,85" fill="#EF4444"/>
+                    <circle cx="60" cy="134" r="22" fill="#DC2626"/>
+                    <circle cx="60" cy="134" r="9.5" fill="#0038A8" stroke="#FFFFFF" stroke-width="1.8"/>
+                    <ellipse cx="60" cy="169.5" rx="20" ry="5.5" fill="none" stroke="#16A34A" stroke-width="1.5"/>
+                    <text x="60" y="171.5" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="6.4" fill="#15803D">vetoquinol</text>
+                    <path d="M19 60 L28 14 C30 7 38 4 60 4 C82 4 90 7 92 14 L101 60 Z" fill="#FF3B00" stroke="#7F1D1D" stroke-width="1.2"/>
+                    <path d="M34 14 C35 10 40 9 46 9 L41 55 L29 55 Z" fill="#FFFFFF" fill-opacity="0.34"/>
+                  </svg>
+                  <span class="text-[9px] font-black text-red-700">1 Litre</span>
+                </div>
+              </div>
+
+              <div class="mt-1 bg-white/95 border border-orange-300 rounded-lg px-2 py-0.5 text-[9px] font-extrabold text-orange-900 text-center">
+                ⚡ 4-Day Course: 200ml BID × 2d + 100ml OD × 2d
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Head Office Gift Qualification Tier Badge -->
+        <div id="gift-tier-card" class="my-2 rounded-2xl p-2.5 border-2 border-amber-400 bg-amber-50 flex items-center justify-between gap-2 text-left">
+          <div>
+            <div class="text-[9px] font-black uppercase tracking-wider text-amber-800">Head Office Gift Qualification</div>
+            <div id="gift-tier-title" class="font-game text-base sm:text-lg font-bold text-amber-950 leading-tight">🥇 Gold Champion Gift Tier</div>
+            <div id="gift-tier-sub" class="text-[10px] font-semibold text-amber-800">Qualified for Top HO Dairy Champion Gift!</div>
+          </div>
+          <span id="gift-tier-icon" class="text-3xl shrink-0">🎁</span>
+        </div>
+
+        <!-- Final Score & Cattle Recharged Stats -->
+        <div class="grid grid-cols-2 gap-2 my-2">
+          <div class="bg-blue-50 rounded-2xl p-2 border border-blue-200">
+            <div class="text-[9px] font-black uppercase text-blue-700">Final Score</div>
+            <div id="final-score" class="font-game text-xl font-bold text-blue-950">0</div>
+          </div>
+          <div class="bg-emerald-50 rounded-2xl p-2 border border-emerald-200">
+            <div class="text-[9px] font-black uppercase text-emerald-700">Cattle Recharged</div>
+            <div id="final-cows" class="font-game text-xl font-bold text-emerald-950">0</div>
+          </div>
+        </div>
+
+        <!-- Player Summary Strip -->
+        <div class="bg-slate-50 rounded-2xl p-2 border border-slate-200 text-left text-[11px] mb-2">
+          <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 font-semibold text-slate-800">
+            <div><span class="text-slate-500">Player:</span> <span id="fin-name" class="font-extrabold">-</span></div>
+            <div><span class="text-slate-500">Role:</span> <span id="fin-role" class="font-extrabold text-blue-800">-</span></div>
+            <div><span class="text-slate-500">HQ:</span> <span id="fin-hq" class="font-extrabold">-</span></div>
+            <div><span class="text-slate-500">Zone:</span> <span id="fin-zone" class="font-extrabold">-</span></div>
+            <div><span class="text-slate-500">Mobile:</span> <span id="fin-mobile" class="font-extrabold">-</span></div>
+            <div><span class="text-slate-500">Consent:</span> <span class="font-extrabold text-emerald-700">Yes ✓</span></div>
+          </div>
+        </div>
+
+        <!-- Field Data Export Buttons -->
+        <div class="grid grid-cols-3 gap-1.5 mb-2">
+          <button id="copy-whatsapp-btn" type="button"
+            class="py-2 px-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] sm:text-[11px] shadow active:scale-95 transition-all cursor-pointer">
+            📲 Copy WhatsApp Report
+          </button>
+          <button id="copy-excel-row-btn" type="button"
+            class="py-2 px-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-[10px] sm:text-[11px] shadow active:scale-95 transition-all cursor-pointer">
+            📊 Copy All Excel Rows
+          </button>
+          <button id="download-csv-btn" type="button"
+            class="py-2 px-1.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-[10px] sm:text-[11px] shadow active:scale-95 transition-all cursor-pointer">
+            ⬇️ Download CSV (All Players)
+          </button>
+        </div>
+
+        <!-- Central Head Office Google Sheet Live Sync Status -->
+        <div id="ho-sync-status-pill" class="mb-2 text-[10px] font-extrabold text-blue-900 bg-blue-50 border border-blue-200 rounded-xl py-1 px-2.5">
+          ☁️ Head Office Cloud Sync: Not linked yet (Open Records → HO Cloud Sync to link 1 master sheet)
+        </div>
+
+        <!-- Collapsible Saved Field Records Table Toggle -->
+        <div class="mb-2.5">
+          <button id="toggle-inline-records-btn" type="button"
+            class="w-full py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-[11px] border border-slate-300 flex items-center justify-between cursor-pointer">
+            <span>📋 Saved Field Records (<span id="inline-record-count">0</span>)</span>
+            <span id="inline-records-chevron">▼ Show Table</span>
+          </button>
+
+          <div id="inline-records-drawer" class="hidden mt-1.5 overflow-auto custom-scroll max-h-36 rounded-xl border border-slate-200 bg-white text-left">
+            <table class="w-full border-collapse min-w-[560px] text-[10px]">
+              <thead class="bg-slate-100 sticky top-0 font-black uppercase text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="py-1.5 px-2">Player</th>
+                  <th class="py-1.5 px-2">Role</th>
+                  <th class="py-1.5 px-2">HQ / Zone</th>
+                  <th class="py-1.5 px-2">Mobile</th>
+                  <th class="py-1.5 px-2">Score</th>
+                  <th class="py-1.5 px-2">Gift Tier</th>
+                </tr>
+              </thead>
+              <tbody id="inline-records-tbody" class="divide-y divide-slate-200 font-semibold text-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Next Player / Play Again Button -->
+        <button id="next-player-btn" type="button"
+          class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white font-game text-base sm:text-lg font-bold shadow-lg shadow-orange-500/30 active:scale-95 transition-all cursor-pointer border-2 border-orange-200">
+          Next Player / Play Again ▶
+        </button>
+
+        <div id="toast-banner" class="hidden mt-2 text-[11px] font-extrabold text-emerald-900 bg-emerald-100 border border-emerald-300 rounded-xl py-1.5 px-2.5"></div>
+      </div>
+    </div>
+
+    <!-- FULL-SCREEN SAVED FIELD RECORDS MODAL -->
+    <div id="records-modal" class="hidden absolute inset-0 z-40 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] flex flex-col p-4 sm:p-5 shadow-2xl border-4 border-blue-700">
+        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
+          <div>
+            <h3 class="font-game text-xl font-bold text-blue-950 leading-none">Saved Field Records</h3>
+            <p class="text-[10px] font-semibold text-slate-500 mt-0.5">Head Office Master Excel Sync &amp; HQ/Zone Logs</p>
+          </div>
+          <button id="close-records-modal-btn" type="button" aria-label="Close Saved Field Records"
+            class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm flex items-center justify-center cursor-pointer">
+            ✕
+          </button>
+        </div>
+
+        <!-- Head Office Single Master Excel / Google Sheet Sync Box -->
+        <div class="mt-2.5 bg-blue-50/90 border border-blue-200 rounded-2xl p-2.5 text-left">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] font-black uppercase tracking-wider text-blue-950">
+              ☁️ Head Office Single Master Excel Sync
+            </span>
+            <button id="toggle-ho-setup-btn" type="button"
+              class="text-[10px] font-extrabold text-blue-700 hover:underline cursor-pointer">
+              ⚙️ Setup / Apps Script
+            </button>
+          </div>
+          <div class="mt-1.5 flex gap-1.5">
+            <input id="ho-webhook-url-input" type="url" placeholder="Paste HO Google Apps Script Web App URL..."
+              class="flex-1 px-2.5 py-1.5 text-[11px] font-semibold rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-blue-700" />
+            <button id="save-ho-webhook-btn" type="button"
+              class="px-2.5 py-1.5 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-extrabold text-[11px] shrink-0 cursor-pointer">
+              Save URL
+            </button>
+          </div>
+          <div id="ho-setup-instructions" class="hidden mt-2 bg-white border border-blue-200 rounded-xl p-2 text-[10px] text-slate-700 space-y-1.5">
+            <div class="font-extrabold text-blue-950">How to merge ALL Sales Executives into 1 Master Excel/Google Sheet:</div>
+            <ol class="list-decimal pl-4 space-y-0.5 font-medium">
+              <li>Create 1 Google Sheet at Head Office → click <strong>Extensions → Apps Script</strong>.</li>
+              <li>Copy &amp; paste the script below, click <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>).</li>
+              <li>Paste the generated Web App URL above &amp; click <strong>Save URL</strong> (or set <code>DEFAULT_HO_WEBHOOK_URL</code> in the HTML before sharing the link).</li>
+            </ol>
+            <button id="copy-apps-script-btn" type="button"
+              class="w-full py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-[10px] cursor-pointer">
+              📋 Copy Head Office Google Apps Script Code
+            </button>
+          </div>
+          <div class="mt-1.5 flex items-center justify-between gap-2">
+            <span id="modal-ho-sync-badge" class="text-[10px] font-bold text-slate-600 truncate">No HO URL configured</span>
+            <button id="sync-all-pending-btn" type="button"
+              class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[10px] shrink-0 cursor-pointer">
+              🔄 Sync All (<span id="unsynced-count">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-2.5 flex-1 min-h-0 flex flex-col">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-black uppercase tracking-wider text-slate-700">
+              📊 Saved Records (<span id="modal-total-count">0</span>)
+            </span>
+            <button id="clear-all-records-btn" type="button"
+              class="text-[10px] font-extrabold text-red-600 hover:text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-lg cursor-pointer">
+              Clear All
+            </button>
+          </div>
+
+          <div class="overflow-auto custom-scroll rounded-2xl border border-slate-200 flex-1 bg-slate-50/60">
+            <table class="w-full text-left border-collapse min-w-[600px]">
+              <thead class="bg-slate-100 sticky top-0 text-[10px] font-black uppercase text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="py-2 px-2">Player</th>
+                  <th class="py-2 px-2">Role</th>
+                  <th class="py-2 px-2">HQ</th>
+                  <th class="py-2 px-2">Zone</th>
+                  <th class="py-2 px-2">Mobile</th>
+                  <th class="py-2 px-2">Cattle</th>
+                  <th class="py-2 px-2">Score</th>
+                  <th class="py-2 px-2">HO Gift Tier</th>
+                </tr>
+              </thead>
+              <tbody id="modal-records-tbody" class="text-[11px] font-semibold text-slate-800 divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-2.5 border-t border-slate-200 grid grid-cols-3 gap-1.5">
+          <button id="modal-copy-wa-btn" type="button"
+            class="py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] active:scale-95 transition-all cursor-pointer">
+            📲 WhatsApp
+          </button>
+          <button id="modal-copy-excel-btn" type="button"
+            class="py-2 px-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] active:scale-95 transition-all cursor-pointer">
+            📊 All Excel Rows
+          </button>
+          <button id="modal-download-csv-btn" type="button"
+            class="py-2 px-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-[11px] active:scale-95 transition-all cursor-pointer">
+            ⬇️ CSV
+          </button>
+        </div>
+        <div id="modal-toast" class="hidden mt-2 text-center text-[11px] font-extrabold text-emerald-900 bg-emerald-100 border border-emerald-300 rounded-xl py-1 px-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    /**
+     * XENZ SKY BOOST (1-Minute Ultra-Challenge Edition) — Vetoquinol Xenz
+     * Password-protected Sales Executive field game with mandatory player registration,
+     * 0.35s bottle recharge cooldown, fast multi-cow agile waves, +25 / +60 scoring (-10 miss),
+     * >=650 / >=400 Head Office Gift Tiers, and 0:00 Talking Cow Mascot finale.
+     */
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'xenz_sky_boost_1min_ultra_v1';
+      const PASSCODE_STORAGE_KEY = 'xenz_field_access_passcode_v1';
+      const SESSION_UNLOCK_KEY = 'xenz_field_session_unlocked_v1';
+      const HO_WEBHOOK_STORAGE_KEY = 'xenz_ho_master_sheet_webhook_v1';
+      // Head Office Admin: Paste your Google Apps Script Web App URL inside the quotes below before uploading index.html so ALL Sales Executives auto-sync to 1 Master Sheet automatically!
+      const DEFAULT_HO_WEBHOOK_URL = (window.XENZ_SHEET_URL || '').trim();
+      const DEFAULT_PASSCODE = '';
+      const PASS_KEY = 'xenz_pass_v1';
+      const SE_KEY = 'xenz_se_v1';
+      const FINALE_TAGLINE = 'When weakness gets intense, trust Vetoquinol Xenz';
+      const ROUND_SECONDS = 60;
+      const BOTTLE_COOLDOWN_SEC = 0.35;
+
+      // --- DOM ELEMENTS ---
+      const wrapper = document.getElementById('game-wrapper');
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const hudScore = document.getElementById('hud-score');
+      const hudTimer = document.getElementById('hud-timer');
+      const timerPill = document.getElementById('timer-pill');
+      const hudCows = document.getElementById('hud-cows');
+      const streakBadge = document.getElementById('streak-badge');
+      const hudRecordCount = document.getElementById('hud-record-count');
+      const startRecordCount = document.getElementById('start-record-count');
+      const activePlayerBar = document.getElementById('active-player-bar');
+      const activePlayerLabel = document.getElementById('active-player-label');
+      const liveTierPill = document.getElementById('live-tier-pill');
+
+      const lockGameHudBtn = document.getElementById('lock-game-hud-btn');
+      const lockGameStartBtn = document.getElementById('lock-game-start-btn');
+      const soundToggleBtn = document.getElementById('sound-toggle-btn');
+      const bottleBtn = document.getElementById('xenz-bottle-btn');
+      const tapPromptPill = document.getElementById('tap-prompt-pill');
+      const cooldownBarFill = document.getElementById('cooldown-bar-fill');
+
+      // Password Lock Gate Elements
+      const passwordLockOverlay = document.getElementById('password-lock-overlay');
+      const passcodeUnlockForm = document.getElementById('passcode-unlock-form');
+      const sePasscodeInput = document.getElementById('se-passcode-input');
+      const togglePasscodeVisBtn = document.getElementById('toggle-passcode-vis-btn');
+      const passcodeErrorMsg = document.getElementById('passcode-error-msg');
+      const toggleChangePasscodeBtn = document.getElementById('toggle-change-passcode-btn');
+      const changePasscodePanel = document.getElementById('change-passcode-panel');
+      const currentPasscodeVerify = document.getElementById('current-passcode-verify');
+      const newPasscodeInput = document.getElementById('new-passcode-input');
+      const saveNewPasscodeBtn = document.getElementById('save-new-passcode-btn');
+      const resetDefaultPasscodeBtn = document.getElementById('reset-default-passcode-btn');
+      const passcodeChangeStatus = document.getElementById('passcode-change-status');
+
+      const daySteps = [
+        document.getElementById('day-step-1'),
+        document.getElementById('day-step-2'),
+        document.getElementById('day-step-3'),
+        document.getElementById('day-step-4')
+      ];
+
+      // Registration Form Elements
+      const startOverlay = document.getElementById('start-overlay');
+      const registrationForm = document.getElementById('registration-form');
+      const playerNameInput = document.getElementById('player-name');
+      const playerRoleInput = document.getElementById('player-role');
+      const roleToggleGroup = document.getElementById('role-toggle-group');
+      const roleDoctorBtn = document.getElementById('role-doctor-btn');
+      const roleRetailerBtn = document.getElementById('role-retailer-btn');
+      const roleDoctorCheck = document.getElementById('role-doctor-check');
+      const roleRetailerCheck = document.getElementById('role-retailer-check');
+      const selectedRoleBadge = document.getElementById('selected-role-badge');
+      const playerHqInput = document.getElementById('player-hq');
+      const playerZoneInput = document.getElementById('player-zone');
+      const playerMobileInput = document.getElementById('player-mobile');
+      const playerConsentInput = document.getElementById('player-consent');
+      const consentLabelBox = document.getElementById('consent-label-box');
+      const mobileDigitHint = document.getElementById('mobile-digit-hint');
+      const validationMessage = document.getElementById('validation-message');
+      const clearFormBtn = document.getElementById('clear-form-btn');
+      const startTimedBtn = document.getElementById('start-timed-btn');
+
+      // Finale Elements
+      const gameoverOverlay = document.getElementById('gameover-overlay');
+      const talkingCowMascot = document.getElementById('talking-cow-mascot');
+      const replayVoiceBtn = document.getElementById('replay-voice-btn');
+      const giftTierCard = document.getElementById('gift-tier-card');
+      const giftTierTitle = document.getElementById('gift-tier-title');
+      const giftTierSub = document.getElementById('gift-tier-sub');
+      const giftTierIcon = document.getElementById('gift-tier-icon');
+      const finalScoreEl = document.getElementById('final-score');
+      const finalCowsEl = document.getElementById('final-cows');
+      const finNameEl = document.getElementById('fin-name');
+      const finRoleEl = document.getElementById('fin-role');
+      const finHqEl = document.getElementById('fin-hq');
+      const finZoneEl = document.getElementById('fin-zone');
+      const finMobileEl = document.getElementById('fin-mobile');
+
+      const copyWhatsappBtn = document.getElementById('copy-whatsapp-btn');
+      const copyExcelRowBtn = document.getElementById('copy-excel-row-btn');
+      const downloadCsvBtn = document.getElementById('download-csv-btn');
+      const toggleInlineRecordsBtn = document.getElementById('toggle-inline-records-btn');
+      const inlineRecordCount = document.getElementById('inline-record-count');
+      const inlineRecordsChevron = document.getElementById('inline-records-chevron');
+      const inlineRecordsDrawer = document.getElementById('inline-records-drawer');
+      const inlineRecordsTbody = document.getElementById('inline-records-tbody');
+      const nextPlayerBtn = document.getElementById('next-player-btn');
+      const toastBanner = document.getElementById('toast-banner');
+      const hoSyncStatusPill = document.getElementById('ho-sync-status-pill');
+
+      // Saved Records Modal Elements
+      const recordsModal = document.getElementById('records-modal');
+      const openRecordsHudBtn = document.getElementById('open-records-hud-btn');
+      const openRecordsStartBtn = document.getElementById('open-records-start-btn');
+      const closeRecordsModalBtn = document.getElementById('close-records-modal-btn');
+      const modalTotalCount = document.getElementById('modal-total-count');
+      const clearAllRecordsBtn = document.getElementById('clear-all-records-btn');
+      const modalRecordsTbody = document.getElementById('modal-records-tbody');
+      const modalCopyWaBtn = document.getElementById('modal-copy-wa-btn');
+      const modalCopyExcelBtn = document.getElementById('modal-copy-excel-btn');
+      const modalDownloadCsvBtn = document.getElementById('modal-download-csv-btn');
+      const modalToast = document.getElementById('modal-toast');
+
+      // Head Office Master Sheet Sync Elements
+      const toggleHoSetupBtn = document.getElementById('toggle-ho-setup-btn');
+      const hoSetupInstructions = document.getElementById('ho-setup-instructions');
+      const hoWebhookUrlInput = document.getElementById('ho-webhook-url-input');
+      const saveHoWebhookBtn = document.getElementById('save-ho-webhook-btn');
+      const copyAppsScriptBtn = document.getElementById('copy-apps-script-btn');
+      const modalHoSyncBadge = document.getElementById('modal-ho-sync-badge');
+      const syncAllPendingBtn = document.getElementById('sync-all-pending-btn');
+      const unsyncedCountEl = document.getElementById('unsynced-count');
+
+      // --- WEB AUDIO + TALKING COW VOICE SYSTEM ---
+      class XenzSoundSystem {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+          this.speakAnimTimer = null;
+        }
+
+        ensureContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        toggleMute() {
+          this.muted = !this.muted;
+          soundToggleBtn.textContent = this.muted ? '🔇' : '🔊';
+          if (this.muted) {
+            this.stopTalkingCow();
+          } else {
+            this.ensureContext();
+            this.playChime(1);
+          }
+        }
+
+        playBeamShoot() {
+          if (this.muted) return;
+          this.ensureContext();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(920, now + 0.12);
+
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        }
+
+        playCooldownBuzz() {
+          if (this.muted) return;
+          this.ensureContext();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(150, now);
+          osc.frequency.linearRampToValueAtTime(115, now + 0.08);
+
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        }
+
+        playMissPenalty() {
+          if (this.muted) return;
+          this.ensureContext();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.exponentialRampToValueAtTime(105, now + 0.18);
+
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+
+        playCowMoo(duration = 0.44, volume = 0.22) {
+          if (this.muted) return;
+          this.ensureContext();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const mooOsc = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+
+          mooOsc.type = 'sawtooth';
+          mooOsc.frequency.setValueAtTime(112, now);
+          mooOsc.frequency.linearRampToValueAtTime(152, now + duration * 0.36);
+          mooOsc.frequency.linearRampToValueAtTime(126, now + duration);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(420, now);
+          filter.frequency.linearRampToValueAtTime(720, now + duration * 0.4);
+          filter.frequency.linearRampToValueAtTime(340, now + duration);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          mooOsc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          mooOsc.start(now);
+          mooOsc.stop(now + duration + 0.02);
+        }
+
+        playXenzCall() {
+          if (this.muted || !('speechSynthesis' in window)) return;
+          try {
+            const synth = window.speechSynthesis;
+            if (synth.speaking || synth.pending) synth.cancel();
+            if (!this._xenzVoice) {
+              const voices = synth.getVoices ? synth.getVoices() : [];
+              this._xenzVoice = voices.find(v => /en-IN/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang)) || voices[0] || null;
+            }
+            const u = new SpeechSynthesisUtterance('Xenz!');
+            if (this._xenzVoice) { u.voice = this._xenzVoice; u.lang = this._xenzVoice.lang; } else { u.lang = 'en-IN'; }
+            u.rate = 1.15;
+            u.pitch = 1.1;
+            u.volume = 1.0;
+            synth.speak(u);
+          } catch (e) {}
+        }
+
+        playCowChargeSuccess(isStar = false) {
+          if (this.muted) return;
+          this.playXenzCall();
+          this.playCowMoo(0.42, 0.2);
+          this.playChime(isStar ? 4 : 2);
+        }
+
+        playChime(level = 1) {
+          if (this.muted) return;
+          this.ensureContext();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const boost = Math.min(level * 28, 220);
+          const notes = [523.25 + boost, 659.25 + boost, 783.99 + boost, 1046.5 + boost];
+          notes.forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            const t = now + i * 0.045;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.13, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.21);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.22);
+          });
+        }
+
+        playTick(finalZero = false) {
+          if (this.muted) return;
+          this.ensureContext();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(finalZero ? 987.77 : 760, now);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + (finalZero ? 0.24 : 0.09));
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + (finalZero ? 0.25 : 0.1));
+        }
+
+        startCowMouthAnimation(fallbackMs = 3800) {
+          if (talkingCowMascot) {
+            talkingCowMascot.classList.add('cow-speaking');
+          }
+          clearTimeout(this.speakAnimTimer);
+          this.speakAnimTimer = setTimeout(() => {
+            if (talkingCowMascot) {
+              talkingCowMascot.classList.remove('cow-speaking');
+            }
+          }, fallbackMs);
+        }
+
+        stopTalkingCow() {
+          clearTimeout(this.speakAnimTimer);
+          if (talkingCowMascot) {
+            talkingCowMascot.classList.remove('cow-speaking');
+          }
+          if ('speechSynthesis' in window) {
+            try {
+              window.speechSynthesis.cancel();
+            } catch (e) {}
+          }
+        }
+
+        playTalkingCowFinale(forceSpeak = false) {
+          if (this.muted && !forceSpeak) return;
+          this.ensureContext();
+
+          // Warm Cow MOO lead-in while animating the mascot's mouth
+          this.startCowMouthAnimation(4300);
+          if (!this.muted) {
+            this.playCowMoo(0.55, 0.24);
+          }
+
+          setTimeout(() => {
+            if (!('speechSynthesis' in window)) {
+              showToast(toastBanner, `🐄 "${FINALE_TAGLINE}"`);
+              return;
+            }
+            try {
+              window.speechSynthesis.cancel();
+              const utter = new SpeechSynthesisUtterance(FINALE_TAGLINE);
+              const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+              const chosen = voices.find(v => /en-IN|en-GB|en-US/i.test(v.lang)) || voices[0];
+              if (chosen) utter.voice = chosen;
+              utter.lang = chosen ? chosen.lang : 'en-IN';
+              utter.rate = 0.94;
+              utter.pitch = 1.02;
+              utter.volume = 1.0;
+
+              utter.onstart = () => {
+                this.startCowMouthAnimation(4500);
+              };
+              utter.onend = () => {
+                this.stopTalkingCow();
+              };
+              utter.onerror = () => {
+                this.stopTalkingCow();
+                showToast(toastBanner, '🐄🔊 Tap "Replay Talking Cow" to play voice prompt.');
+              };
+
+              window.speechSynthesis.speak(utter);
+            } catch (err) {
+              this.stopTalkingCow();
+              showToast(toastBanner, '🐄🔊 Tap "Replay Talking Cow" to play voice prompt.');
+            }
+          }, 480);
+        }
+      }
+
+      const audio = new XenzSoundSystem();
+
+      // --- SALES EXECUTIVE FIELD ACCESS PASSWORD MANAGER ---
+      function getStoredFieldPasscode() {
+        try {
+          const custom = localStorage.getItem(PASSCODE_STORAGE_KEY);
+          if (custom && custom.trim().length >= 4) {
+            return custom.trim();
+          }
+        } catch (e) {}
+        return DEFAULT_PASSCODE;
+      }
+
+      function isSessionUnlocked() {
+        try {
+          return sessionStorage.getItem(SESSION_UNLOCK_KEY) === 'true' && !!sessionStorage.getItem(PASS_KEY) && !!sessionStorage.getItem(SE_KEY);
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function setSessionUnlocked(unlocked) {
+        try {
+          if (unlocked) {
+            sessionStorage.setItem(SESSION_UNLOCK_KEY, 'true');
+          } else {
+            sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+            sessionStorage.removeItem(PASS_KEY);
+            sessionStorage.removeItem(SE_KEY);
+          }
+        } catch (e) {}
+      }
+
+      function unlockFieldAccess() {
+        setSessionUnlocked(true);
+        passcodeErrorMsg.classList.add('hidden');
+        sePasscodeInput.classList.remove('border-red-500', 'bg-red-50/40');
+        sePasscodeInput.classList.add('border-slate-300');
+        passwordLockOverlay.classList.add('hidden');
+        startOverlay.classList.remove('hidden');
+        startOverlay.scrollTop = 0;
+        audio.ensureContext();
+        audio.playChime(1);
+      }
+
+      function lockFieldAccess() {
+        if (gameState.isPlaying) {
+          gameState.isPlaying = false;
+          gameState.cooldownRemaining = 0;
+          updateCooldownUI();
+        }
+        audio.stopTalkingCow();
+        setSessionUnlocked(false);
+        sePasscodeInput.value = '';
+        sePasscodeInput.type = 'password';
+        togglePasscodeVisBtn.textContent = '👁️ Show';
+        passcodeErrorMsg.classList.add('hidden');
+        changePasscodePanel.classList.add('hidden');
+        passcodeChangeStatus.classList.add('hidden');
+        recordsModal.classList.add('hidden');
+        gameoverOverlay.classList.add('hidden');
+        startOverlay.classList.add('hidden');
+        passwordLockOverlay.classList.remove('hidden');
+        passwordLockOverlay.scrollTop = 0;
+        setTimeout(() => sePasscodeInput.focus(), 80);
+      }
+
+      function showPasscodeChangeStatus(msg, isError) {
+        passcodeChangeStatus.textContent = msg;
+        passcodeChangeStatus.className = isError
+          ? 'text-[11px] font-extrabold text-red-700 bg-red-50 border border-red-300 rounded-xl px-2.5 py-1'
+          : 'text-[11px] font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-300 rounded-xl px-2.5 py-1';
+        passcodeChangeStatus.classList.remove('hidden');
+      }
+
+      if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = () => {
+          window.speechSynthesis.getVoices();
+        };
+      }
+
+      // --- GIFT TIER HELPER (Tuned for Ultra-Hard Scoring: >=650 Gold, >=400 Silver) ---
+      function getGiftTier(score) {
+        const s = Number(score || 0);
+        if (s >= 650) {
+          return {
+            code: 'Gold Champion',
+            label: '🥇 Gold Champion Gift Tier',
+            sub: 'Qualified for Top Head Office Dairy Champion Gift!',
+            icon: '🏆',
+            cardClass: 'my-2 rounded-2xl p-2.5 border-2 border-amber-400 bg-amber-50 flex items-center justify-between gap-2 text-left',
+            titleClass: 'font-game text-base sm:text-lg font-bold text-amber-950 leading-tight',
+            subClass: 'text-[10px] font-semibold text-amber-800',
+            pillText: '🥇 Gold Gift Pace!'
+          };
+        }
+        if (s >= 400) {
+          return {
+            code: 'Silver Star',
+            label: '🥈 Silver Star Gift Tier',
+            sub: 'Qualified for Head Office Silver Utility Gift!',
+            icon: '🎁',
+            cardClass: 'my-2 rounded-2xl p-2.5 border-2 border-slate-400 bg-slate-100 flex items-center justify-between gap-2 text-left',
+            titleClass: 'font-game text-base sm:text-lg font-bold text-slate-900 leading-tight',
+            subClass: 'text-[10px] font-semibold text-slate-700',
+            pillText: '🥈 Silver Gift Pace'
+          };
+        }
+        return {
+          code: 'Bronze Participant',
+          label: '🥉 Bronze Participant Tier',
+          sub: 'Score 400+ for Silver or 650+ for Gold HO Gift!',
+          icon: '🎖️',
+          cardClass: 'my-2 rounded-2xl p-2.5 border-2 border-orange-300 bg-orange-50 flex items-center justify-between gap-2 text-left',
+          titleClass: 'font-game text-base sm:text-lg font-bold text-orange-950 leading-tight',
+          subClass: 'text-[10px] font-semibold text-orange-800',
+          pillText: '🥉 Bronze Pace'
+        };
+      }
+
+      // --- REGISTRATION FORM & ROLE TOGGLE ---
+      let selectedRole = 'Doctor';
+
+      function setRole(roleVal) {
+        const isRetailer = String(roleVal || '').trim().toLowerCase() === 'retailer';
+        selectedRole = isRetailer ? 'Retailer' : 'Doctor';
+        playerRoleInput.value = selectedRole;
+
+        roleDoctorBtn.setAttribute('aria-pressed', String(!isRetailer));
+        roleRetailerBtn.setAttribute('aria-pressed', String(isRetailer));
+
+        if (!isRetailer) {
+          roleDoctorBtn.className = 'role-toggle-btn py-2.5 px-3 rounded-xl border-2 border-blue-700 bg-blue-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer';
+          roleRetailerBtn.className = 'role-toggle-btn py-2.5 px-3 rounded-xl border-2 border-slate-300 bg-white text-slate-700 hover:border-orange-400 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer';
+          roleDoctorCheck.classList.remove('hidden');
+          roleRetailerCheck.classList.add('hidden');
+          selectedRoleBadge.className = 'text-[10px] font-extrabold text-blue-800 bg-blue-100 border border-blue-200 px-2 py-0.5 rounded-full';
+          selectedRoleBadge.textContent = 'Selected: Doctor';
+        } else {
+          roleRetailerBtn.className = 'role-toggle-btn py-2.5 px-3 rounded-xl border-2 border-orange-600 bg-orange-600 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer';
+          roleDoctorBtn.className = 'role-toggle-btn py-2.5 px-3 rounded-xl border-2 border-slate-300 bg-white text-slate-700 hover:border-blue-400 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer';
+          roleRetailerCheck.classList.remove('hidden');
+          roleDoctorCheck.classList.add('hidden');
+          selectedRoleBadge.className = 'text-[10px] font-extrabold text-orange-800 bg-orange-100 border border-orange-300 px-2 py-0.5 rounded-full';
+          selectedRoleBadge.textContent = 'Selected: Retailer';
+        }
+
+        validateRegistration(false);
+      }
+
+      function cleanMobileDigits(raw) {
+        let digits = String(raw || '').replace(/\D/g, '');
+        if (digits.length === 12 && digits.startsWith('91')) {
+          digits = digits.slice(2);
+        } else if (digits.length === 11 && digits.startsWith('0')) {
+          digits = digits.slice(1);
+        }
+        return digits;
+      }
+
+      function readFormData() {
+        return {
+          name: (playerNameInput.value || '').trim(),
+          hq: (playerHqInput.value || '').trim(),
+          zone: (playerZoneInput.value || '').trim(),
+          mobile: cleanMobileDigits(playerMobileInput.value),
+          role: (playerRoleInput.value === 'Retailer' || selectedRole === 'Retailer') ? 'Retailer' : 'Doctor',
+          consent: Boolean(playerConsentInput && playerConsentInput.checked)
+        };
+      }
+
+      function markInputError(el, hasErr) {
+        if (!el) return;
+        if (hasErr) {
+          el.classList.remove('border-slate-300');
+          el.classList.add('border-red-500', 'bg-red-50/40');
+        } else {
+          el.classList.remove('border-red-500', 'bg-red-50/40');
+          el.classList.add('border-slate-300');
+        }
+      }
+
+      function updateStartButtonState(unlocked) {
+        startTimedBtn.disabled = !unlocked;
+        startTimedBtn.setAttribute('aria-disabled', String(!unlocked));
+        if (unlocked) {
+          startTimedBtn.className = 'w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white font-game text-lg sm:text-xl font-bold shadow-lg shadow-orange-500/35 active:scale-95 transition-all cursor-pointer border-2 border-orange-200 flex items-center justify-center gap-2';
+          if (startTimedBtn.innerHTML !== '<span>START 1-MINUTE GAME ▶</span>') startTimedBtn.innerHTML = '<span>START 1-MINUTE GAME ▶</span>';
+        } else {
+          startTimedBtn.className = 'w-full py-3.5 px-4 rounded-2xl bg-slate-300 text-slate-500 font-game text-lg sm:text-xl font-bold shadow-none transition-all border-2 border-slate-300 flex items-center justify-center gap-2 cursor-not-allowed opacity-75';
+          if (startTimedBtn.innerHTML !== '<span>🔒 START 1-MINUTE GAME ▶</span>') startTimedBtn.innerHTML = '<span>🔒 START 1-MINUTE GAME ▶</span>';
+        }
+      }
+
+      function validateRegistration(highlightMissing = false) {
+        const data = readFormData();
+        const len = data.mobile.length;
+        mobileDigitHint.textContent = `${len} / 10 digits`;
+        mobileDigitHint.className = len === 10
+          ? 'text-[10px] font-extrabold text-emerald-600'
+          : 'text-[10px] font-bold text-slate-500';
+
+        const missing = [];
+        if (!data.name) missing.push('Player Name');
+        if (!data.hq) missing.push('HQ');
+        if (!data.zone) missing.push('Zone');
+        if (len !== 10) missing.push('10-digit Mobile Number');
+        if (!data.consent) missing.push('Consent tick mark');
+
+        if (highlightMissing) {
+          markInputError(playerNameInput, !data.name);
+          markInputError(playerHqInput, !data.hq);
+          markInputError(playerZoneInput, !data.zone);
+          markInputError(playerMobileInput, len !== 10);
+        } else {
+          if (data.name) markInputError(playerNameInput, false);
+          if (data.hq) markInputError(playerHqInput, false);
+          if (data.zone) markInputError(playerZoneInput, false);
+          if (len === 10) markInputError(playerMobileInput, false);
+        }
+
+        if (!data.consent && highlightMissing) {
+          consentLabelBox.className = 'flex items-start gap-2.5 p-2.5 rounded-xl border-2 border-red-500 bg-red-50/50 transition-colors cursor-pointer select-none';
+        } else if (data.consent) {
+          consentLabelBox.className = 'flex items-start gap-2.5 p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/40 transition-colors cursor-pointer select-none';
+        } else {
+          consentLabelBox.className = 'flex items-start gap-2.5 p-2.5 rounded-xl border-2 border-slate-300 bg-white hover:border-blue-400 transition-colors cursor-pointer select-none';
+        }
+
+        const isValid = missing.length === 0;
+        updateStartButtonState(isValid);
+
+        if (isValid) {
+          validationMessage.className = 'text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 rounded-xl px-2.5 py-1.5';
+          validationMessage.textContent = `✅ Ready! ${data.name} (${data.role}) • ${data.hq}, ${data.zone}`;
+        } else if (highlightMissing) {
+          validationMessage.className = 'text-[11px] font-extrabold text-red-700 bg-red-50 border-2 border-red-300 rounded-xl px-2.5 py-1.5';
+          validationMessage.textContent = `⚠️ Required: ${missing.join(', ')}.`;
+        } else {
+          validationMessage.className = 'text-[11px] font-bold text-slate-700 bg-blue-50 border border-blue-200 rounded-xl px-2.5 py-1.5';
+          validationMessage.textContent = `Role: ${data.role} • Enter ${missing.join(', ')} to unlock Start.`;
+        }
+
+        if (data.name || data.hq || data.zone) {
+          activePlayerBar.classList.remove('hidden');
+          activePlayerLabel.textContent = [data.name || 'Player', `[${data.role}]`, data.hq, data.zone].filter(Boolean).join(' • ');
+        } else {
+          activePlayerBar.classList.add('hidden');
+        }
+
+        return { isValid, data };
+      }
+
+      function resetFormForNextPlayer() {
+        playerNameInput.value = '';
+        playerHqInput.value = '';
+        playerZoneInput.value = '';
+        playerMobileInput.value = '';
+        if (playerConsentInput) playerConsentInput.checked = false;
+        setRole('Doctor');
+        [playerNameInput, playerHqInput, playerZoneInput, playerMobileInput].forEach(el => markInputError(el, false));
+        validateRegistration(false);
+      }
+
+      // --- LOCALSTORAGE RECORDS, LEADERBOARD & EXPORTS ---
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function persistRecords(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (e) {}
+        refreshAllRecordViews();
+      }
+
+      let recordsList = loadRecords();
+      let lastCompletedRecord = null;
+
+      function getHoWebhookUrl() {
+        try {
+          const saved = (localStorage.getItem(HO_WEBHOOK_STORAGE_KEY) || '').trim();
+          if (saved) return saved;
+        } catch (e) {}
+        return DEFAULT_HO_WEBHOOK_URL.trim();
+      }
+
+      function updateHoSyncUI() {
+        const url = getHoWebhookUrl();
+        const unsynced = recordsList.filter(r => !r.hoSynced).length;
+        if (unsyncedCountEl) unsyncedCountEl.textContent = String(unsynced);
+        if (hoWebhookUrlInput && document.activeElement !== hoWebhookUrlInput) {
+          hoWebhookUrlInput.value = url;
+        }
+        if (modalHoSyncBadge) {
+          modalHoSyncBadge.textContent = url
+            ? `✅ Linked (${unsynced} pending upload)`
+            : '⚠️ Not linked (Local phone storage only)';
+        }
+      }
+
+      async function sendRecordToHeadOfficeSheet(rec, silent = false) {
+        const webhookUrl = getHoWebhookUrl();
+        if (!webhookUrl) {
+          if (hoSyncStatusPill) {
+            hoSyncStatusPill.className = 'mb-2 text-[10px] font-extrabold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl py-1 px-2.5';
+            hoSyncStatusPill.textContent = '💾 Saved on phone • Link HO Master Sheet URL in Records to auto-merge all SEs';
+          }
+          updateHoSyncUI();
+          return false;
+        }
+
+        if (hoSyncStatusPill && !silent) {
+          hoSyncStatusPill.className = 'mb-2 text-[10px] font-extrabold text-blue-900 bg-blue-50 border border-blue-200 rounded-xl py-1 px-2.5';
+          hoSyncStatusPill.textContent = '⏳ Syncing player record to Head Office Master Sheet...';
+        }
+
+        try {
+          await fetch(webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(Object.assign({ pass: getPass() }, rec))
+          });
+          rec.hoSynced = true;
+          persistRecords(recordsList);
+          updateHoSyncUI();
+          if (hoSyncStatusPill && !silent) {
+            hoSyncStatusPill.className = 'mb-2 text-[10px] font-extrabold text-emerald-900 bg-emerald-50 border border-emerald-300 rounded-xl py-1 px-2.5';
+            hoSyncStatusPill.textContent = '☁️ Synced to Head Office Master Excel/Sheet!';
+          }
+          return true;
+        } catch (err) {
+          updateHoSyncUI();
+          if (hoSyncStatusPill && !silent) {
+            hoSyncStatusPill.className = 'mb-2 text-[10px] font-extrabold text-amber-900 bg-amber-50 border border-amber-300 rounded-xl py-1 px-2.5';
+            hoSyncStatusPill.textContent = '📶 Offline: Saved safely on phone. Tap "Sync All" in Records when online.';
+          }
+          return false;
+        }
+      }
+
+      async function syncAllPendingRecords(toastEl) {
+        const webhookUrl = getHoWebhookUrl();
+        if (!webhookUrl) {
+          showToast(toastEl, '⚠️ Please paste and save your Head Office Google Web App URL first.');
+          return;
+        }
+        const pending = recordsList.filter(r => !r.hoSynced);
+        if (!pending.length) {
+          showToast(toastEl, '✅ All saved player records are already synced to Head Office!');
+          return;
+        }
+        showToast(toastEl, `⏳ Syncing ${pending.length} record(s) to Head Office...`);
+        for (const item of pending) {
+          await sendRecordToHeadOfficeSheet(item, true);
+        }
+        showToast(toastEl, `☁️ Synced ${pending.length} record(s) to Head Office Master Sheet!`);
+      }
+
+      function getSE() {
+        try { return sessionStorage.getItem(SE_KEY) || ''; } catch (e) { return ''; }
+      }
+
+      function getPass() {
+        try { return sessionStorage.getItem(PASS_KEY) || ''; } catch (e) { return ''; }
+      }
+
+      function jsonpCall(params) {
+        return new Promise((resolve, reject) => {
+          const base = getHoWebhookUrl();
+          if (!base) { reject(new Error('no_url')); return; }
+          const cbName = 'xenzCb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+          const s = document.createElement('script');
+          const done = (fn, val) => { clearTimeout(timer); delete window[cbName]; s.remove(); fn(val); };
+          const timer = setTimeout(() => done(reject, new Error('timeout')), 9000);
+          window[cbName] = (data) => done(resolve, data);
+          s.onerror = () => done(reject, new Error('network'));
+          const q = Object.keys(params).map(k => encodeURIComponent(k) + '=' + encodeURIComponent(params[k])).join('&');
+          s.src = base + (base.includes('?') ? '&' : '?') + q + '&callback=' + cbName;
+          document.head.appendChild(s);
+        });
+      }
+
+      function maskMobile(m) {
+        const d = String(m || '').replace(/\D/g, '');
+        return d.length === 10 ? d.slice(0, 2) + '\u2022\u2022\u2022\u2022\u2022\u2022' + d.slice(-2) : '-';
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function refreshAllRecordViews() {
+        const count = recordsList.length;
+        if (hudRecordCount) hudRecordCount.textContent = String(count);
+        if (startRecordCount) startRecordCount.textContent = String(count);
+        if (inlineRecordCount) inlineRecordCount.textContent = String(count);
+        if (modalTotalCount) modalTotalCount.textContent = String(count);
+
+        const buildRowsHtml = (includeTimeCol) => {
+          if (!recordsList.length) {
+            return `<tr><td colspan="${includeTimeCol ? 8 : 6}" class="py-3 text-center text-slate-400 italic">No player records saved yet.</td></tr>`;
+          }
+          return recordsList.map(r => {
+            const tier = r.giftTier || getGiftTier(r.score).code;
+            const roleBadge = r.role === 'Retailer'
+              ? 'bg-orange-50 text-orange-800 border-orange-200'
+              : 'bg-blue-50 text-blue-800 border-blue-200';
+            if (includeTimeCol) {
+              return `
+                <tr>
+                  <td class="py-2 px-2">
+                    <div class="font-extrabold text-slate-900">${escapeHtml(r.name)}</div>
+                    <div class="text-[9px] text-slate-400">${escapeHtml(r.timestamp)}</div>
+                  </td>
+                  <td class="py-2 px-2"><span class="${roleBadge} border px-1.5 py-0.5 rounded font-bold text-[10px]">${escapeHtml(r.role)}</span></td>
+                  <td class="py-2 px-2">${escapeHtml(r.hq)}</td>
+                  <td class="py-2 px-2">${escapeHtml(r.zone)}</td>
+                  <td class="py-2 px-2 font-mono text-[10px]">${escapeHtml(maskMobile(r.mobile))}</td>
+                  <td class="py-2 px-2 font-extrabold text-emerald-700">${Number(r.cowsCharged || 0)}</td>
+                  <td class="py-2 px-2 font-game font-bold text-blue-950">${Number(r.score || 0).toLocaleString()}</td>
+                  <td class="py-2 px-2 font-bold text-[10px] text-amber-800">${escapeHtml(tier)}</td>
+                </tr>
+              `;
+            }
+            return `
+              <tr>
+                <td class="py-1.5 px-2 font-extrabold text-slate-900">${escapeHtml(r.name)}</td>
+                <td class="py-1.5 px-2"><span class="${roleBadge} border px-1 py-0.5 rounded font-bold">${escapeHtml(r.role)}</span></td>
+                <td class="py-1.5 px-2">${escapeHtml(r.hq)} / ${escapeHtml(r.zone)}</td>
+                <td class="py-1.5 px-2 font-mono">${escapeHtml(maskMobile(r.mobile))}</td>
+                <td class="py-1.5 px-2 font-game font-bold text-blue-950">${Number(r.score || 0).toLocaleString()}</td>
+                <td class="py-1.5 px-2 font-bold text-amber-800">${escapeHtml(tier)}</td>
+              </tr>
+            `;
+          }).join('');
+        };
+
+        if (inlineRecordsTbody) inlineRecordsTbody.innerHTML = buildRowsHtml(false);
+        if (modalRecordsTbody) modalRecordsTbody.innerHTML = buildRowsHtml(true);
+        updateHoSyncUI();
+      }
+
+      function saveCompletedGameRecord() {
+        const data = readFormData();
+        const tierInfo = getGiftTier(gameState.score);
+        const timestamp = new Date().toLocaleString('en-IN', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        const rec = {
+          id: 'xenz_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          timestamp,
+          name: data.name,
+          hq: data.hq,
+          zone: data.zone,
+          mobile: data.mobile,
+          role: data.role,
+          consentGiven: data.consent ? 'Yes' : 'No',
+          cowsCharged: gameState.cowsCharged,
+          score: gameState.score,
+          giftTier: tierInfo.code,
+          se: getSE(),
+          hoSynced: false
+        };
+
+        lastCompletedRecord = rec;
+        recordsList.unshift(rec);
+        persistRecords(recordsList);
+        sendRecordToHeadOfficeSheet(rec, false);
+        return { rec, tierInfo };
+      }
+
+      function getActiveExportRecord() {
+        if (lastCompletedRecord) return lastCompletedRecord;
+        if (recordsList.length) return recordsList[0];
+        const data = readFormData();
+        return {
+          timestamp: new Date().toLocaleString('en-IN'),
+          name: data.name || '-',
+          hq: data.hq || '-',
+          zone: data.zone || '-',
+          mobile: data.mobile || '-',
+          role: data.role || '-',
+          consentGiven: data.consent ? 'Yes' : 'No',
+          cowsCharged: gameState.cowsCharged || 0,
+          score: gameState.score || 0,
+          giftTier: getGiftTier(gameState.score).code
+        };
+      }
+
+      function copyToClipboard(text, targetToast, msg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (e) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+
+        if (ok) {
+          showToast(targetToast, msg);
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast(targetToast, msg))
+            .catch(() => showToast(targetToast, 'ℹ️ Copy blocked in this browser preview.'));
+        } else {
+          showToast(targetToast, 'ℹ️ Copy blocked in this browser preview.');
+        }
+      }
+
+      function handleCopyWhatsApp(targetToast) {
+        const r = getActiveExportRecord();
+        const msg = [
+          `⚡ *XENZ SKY BOOST (1-Minute Ultra-Challenge)*`,
+          `👤 *Player:* ${r.name} (${r.role})`,
+          `📍 *HQ:* ${r.hq} | *Zone:* ${r.zone}`,
+          `📱 *Mobile:* ${r.mobile}`,
+          `☑️ *Consent Given:* ${r.consentGiven || 'Yes'}`,
+          `🐄 *Cattle Recharged:* ${r.cowsCharged} | *Score:* ${Number(r.score || 0).toLocaleString()}`,
+          `🎁 *HO Gift Tier:* ${r.giftTier}`,
+          `💬 _"${FINALE_TAGLINE}"_`
+        ].join('\n');
+        copyToClipboard(msg, targetToast, '📲 WhatsApp Report copied!');
+      }
+
+      function handleCopyExcelRow(targetToast) {
+        const listToCopy = recordsList.length ? recordsList : [getActiveExportRecord()];
+        const header = [
+          'Timestamp',
+          'Player_Name',
+          'HQ',
+          'Zone',
+          'Mobile_Number',
+          'Role',
+          'Consent_Given',
+          'Cattle_Recharged',
+          'Score',
+          'HO_Gift_Tier'
+        ].join('\t');
+
+        const rows = listToCopy.map(r => [
+          r.timestamp,
+          r.name,
+          r.hq,
+          r.zone,
+          r.mobile,
+          r.role,
+          r.consentGiven || 'Yes',
+          r.cowsCharged,
+          r.score,
+          r.giftTier || getGiftTier(r.score).code
+        ].join('\t'));
+
+        copyToClipboard([header, ...rows].join('\n'), targetToast, `📊 Copied ALL ${listToCopy.length} player row(s) for Excel/Sheets!`);
+      }
+
+      function csvEscape(v) {
+        const s = String(v ?? '');
+        return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }
+
+      function handleDownloadCSV(targetToast) {
+        if (!recordsList.length) {
+          showToast(targetToast, '⚠️ No saved player records to download yet.');
+          return;
+        }
+        const headers = [
+          'Timestamp',
+          'Player_Name',
+          'HQ',
+          'Zone',
+          'Mobile_Number',
+          'Role',
+          'Consent_Given',
+          'Cattle_Recharged',
+          'Score',
+          'HO_Gift_Tier'
+        ];
+        const lines = recordsList.map(r => [
+          csvEscape(r.timestamp),
+          csvEscape(r.name),
+          csvEscape(r.hq),
+          csvEscape(r.zone),
+          csvEscape(r.mobile),
+          csvEscape(r.role),
+          csvEscape(r.consentGiven || 'Yes'),
+          csvEscape(r.cowsCharged),
+          csvEscape(r.score),
+          csvEscape(r.giftTier || getGiftTier(r.score).code)
+        ].join(','));
+
+        const csv = '\uFEFF' + [headers.join(','), ...lines].join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.setAttribute('download', `xenz_sky_boost_ho_records_${new Date().toISOString().slice(0, 10)}.csv`);
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(targetToast, `⬇️ Downloaded CSV for ${recordsList.length} player(s)!`);
+      }
+
+      function showToast(el, text) {
+        el.textContent = text;
+        el.classList.remove('hidden');
+        clearTimeout(el._tid);
+        el._tid = setTimeout(() => el.classList.add('hidden'), 3000);
+      }
+
+      // --- ULTRA-HARD 60-SECOND GAMEPLAY ENGINE ---
+      let width = 360;
+      let height = 640;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const gameState = {
+        isPlaying: false,
+        score: 0,
+        cowsCharged: 0,
+        protocolStreak: 0,
+        timeLeft: ROUND_SECONDS,
+        lastWholeSecond: ROUND_SECONDS,
+        lastTimestamp: 0,
+        spawnTimer: 0,
+        cooldownRemaining: 0,
+        clouds: [],
+        cows: [],
+        beams: [],
+        particles: [],
+        floatingTexts: [],
+        bannerTimer: 0,
+        bannerText: ''
+      };
+
+      function resizeCanvas() {
+        const rect = wrapper.getBoundingClientRect();
+        width = Math.max(280, rect.width);
+        height = Math.max(420, rect.height);
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function initClouds() {
+        gameState.clouds = [];
+        for (let i = 0; i < 6; i++) {
+          gameState.clouds.push({
+            x: Math.random() * width,
+            y: 112 + Math.random() * (height * 0.36),
+            scale: 0.62 + Math.random() * 0.58,
+            speed: 14 + Math.random() * 18
+          });
+        }
+      }
+
+      function getElapsedRatio() {
+        return Math.min(1, Math.max(0, (ROUND_SECONDS - gameState.timeLeft) / ROUND_SECONDS));
+      }
+
+      function spawnSingleCow(options = {}) {
+        const progress = getElapsedRatio();
+        const fromLeft = options.fromLeft !== undefined ? options.fromLeft : (Math.random() > 0.5);
+        const isStar = options.isStar !== undefined ? options.isStar : (Math.random() < 0.24);
+        const laneMinY = 148;
+        const laneMaxY = Math.max(235, height - 265);
+        const y = options.y !== undefined ? options.y : (laneMinY + Math.random() * (laneMaxY - laneMinY));
+
+        // High-difficulty speeds: fast agile cattle + steeper sine-wave flight
+        const speedMultiplier = (1.35 + progress * 0.65) * (isStar ? 1.24 : 1.0);
+        const speed = (108 + Math.random() * 58) * speedMultiplier * (width / 380);
+
+        gameState.cows.push({
+          id: Math.random(),
+          x: options.forceCenter ? width * 0.5 : (fromLeft ? -56 : width + 56),
+          y,
+          baseY: y,
+          dir: fromLeft ? 1 : -1,
+          speed,
+          isStar,
+          hitRadius: isStar ? 34 : 40,
+          bobAmp: (isStar ? 18 : 13) + progress * 8,
+          bobFreq: (isStar ? 5.2 : 4.0) + Math.random() * 1.4,
+          wingPhase: Math.random() * Math.PI * 2,
+          bobPhase: Math.random() * Math.PI * 2,
+          charged: false,
+          batteryLevel: isStar ? 0.12 : (Math.random() > 0.4 ? 0.16 : 0.34)
+        });
+      }
+
+      function spawnDifficultyWave(initial = false) {
+        if (initial) {
+          spawnSingleCow({ forceCenter: true, fromLeft: true, isStar: false });
+          return;
+        }
+        const progress = getElapsedRatio();
+        const waveSize = progress > 0.55 ? (Math.random() < 0.55 ? 3 : 2) : (Math.random() < 0.48 ? 2 : 1);
+        const laneMinY = 148;
+        const laneMaxY = Math.max(240, height - 265);
+        const span = Math.max(40, laneMaxY - laneMinY);
+
+        for (let i = 0; i < waveSize; i++) {
+          const laneY = laneMinY + ((i + 0.5) / waveSize) * span + (Math.random() - 0.5) * 18;
+          spawnSingleCow({
+            fromLeft: i % 2 === 0 ? Math.random() > 0.5 : Math.random() <= 0.5,
+            y: Math.max(laneMinY, Math.min(laneMaxY, laneY))
+          });
+        }
+      }
+
+      function updateCooldownUI() {
+        const pct = Math.max(0, Math.min(100, ((BOTTLE_COOLDOWN_SEC - gameState.cooldownRemaining) / BOTTLE_COOLDOWN_SEC) * 100));
+        cooldownBarFill.style.width = `${pct}%`;
+        if (gameState.cooldownRemaining > 0) {
+          cooldownBarFill.className = 'h-full bg-amber-400 transition-none';
+          bottleBtn.classList.add('recharging');
+        } else {
+          cooldownBarFill.className = 'h-full bg-emerald-400 transition-none';
+          bottleBtn.classList.remove('recharging');
+        }
+      }
+
+      function fireXenzEnergy(aimX, aimY) {
+        if (!gameState.isPlaying) return;
+
+        // Enforce 0.35s pour recharge cooldown so rapid blind spamming doesn't auto-clear waves
+        if (gameState.cooldownRemaining > 0) {
+          audio.playCooldownBuzz();
+          return;
+        }
+
+        gameState.cooldownRemaining = BOTTLE_COOLDOWN_SEC;
+        updateCooldownUI();
+        audio.playBeamShoot();
+
+        bottleBtn.classList.remove('squish');
+        void bottleBtn.offsetWidth;
+        bottleBtn.classList.add('squish');
+        setTimeout(() => bottleBtn.classList.remove('squish'), 110);
+
+        if (gameState.cowsCharged >= 1) {
+          tapPromptPill.style.opacity = '0.75';
+        }
+
+        const bottleRect = bottleBtn.getBoundingClientRect();
+        const wrapRect = wrapper.getBoundingClientRect();
+        const originX = (bottleRect.left - wrapRect.left) + bottleRect.width / 2;
+        const originY = (bottleRect.top - wrapRect.top) + 10;
+
+        // Tighter aim-assist window so players must tap near moving cattle
+        let targetCow = null;
+        let bestDist = Infinity;
+        const aimRefX = aimX ?? originX;
+        const aimRefY = aimY ?? (originY * 0.45);
+
+        for (const cow of gameState.cows) {
+          if (!cow.charged && cow.x > 12 && cow.x < width - 12 && cow.y < originY - 22) {
+            const dist = Math.hypot(cow.x - aimRefX, cow.y - aimRefY);
+            if (dist < bestDist) {
+              bestDist = dist;
+              targetCow = cow;
+            }
+          }
+        }
+
+        const beamSpeed = 800;
+        let destX = aimX ?? originX;
+        let destY = aimY ?? 95;
+
+        if (targetCow && bestDist < width * 0.34) {
+          const flightTime = Math.max(0.07, Math.hypot(targetCow.x - originX, targetCow.y - originY) / beamSpeed);
+          destX = targetCow.x + targetCow.dir * targetCow.speed * flightTime;
+          destY = targetCow.y;
+        } else if (aimX === undefined && aimY === undefined) {
+          destX = originX;
+          destY = 85;
+        }
+
+        const angle = Math.atan2(destY - originY, destX - originX);
+        gameState.beams.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * beamSpeed,
+          vy: Math.sin(angle) * beamSpeed,
+          radius: 13,
+          trail: []
+        });
+
+        for (let i = 0; i < 8; i++) {
+          gameState.particles.push({
+            x: originX,
+            y: originY,
+            vx: (Math.random() - 0.5) * 165,
+            vy: -70 - Math.random() * 135,
+            size: 3 + Math.random() * 3.5,
+            color: i % 2 === 0 ? '#FACC15' : '#FF5500',
+            alpha: 1,
+            life: 0.32
+          });
+        }
+      }
+
+      function onCowRecharged(cow, hitX, hitY) {
+        cow.charged = true;
+        cow.batteryLevel = 1.0;
+        cow.speed = cow.speed * 2.15;
+
+        gameState.cowsCharged += 1;
+        gameState.protocolStreak += 1;
+
+        // Compact selective scoring: +25 standard, +60 Gold Star
+        const pts = cow.isStar ? 60 : 25;
+        gameState.score += pts;
+
+        audio.playCowChargeSuccess(cow.isStar);
+
+        gameState.floatingTexts.push({
+          x: cow.x,
+          y: cow.y - 36,
+          text: cow.isStar ? `+${pts} ★ STAR MOO!` : `+${pts} ⚡ MOO!`,
+          color: cow.isStar ? '#B45309' : '#15803D',
+          alpha: 1,
+          vy: -56
+        });
+
+        const colors = cow.isStar
+          ? ['#FACC15', '#F59E0B', '#FFFFFF', '#EF4444']
+          : ['#FACC15', '#FF5500', '#22C55E', '#FFFFFF'];
+
+        for (let i = 0; i < 20; i++) {
+          const ang = (Math.PI * 2 * i) / 20 + Math.random() * 0.2;
+          const spd = 75 + Math.random() * 165;
+          gameState.particles.push({
+            x: hitX,
+            y: hitY,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            size: 3.5 + Math.random() * 4.5,
+            color: colors[i % colors.length],
+            alpha: 1,
+            life: 0.6
+          });
+        }
+
+        // 4-Cow 4-Day Protocol Streak Bonus (+40 pts)
+        if (gameState.protocolStreak >= 4) {
+          gameState.score += 40;
+          gameState.bannerText = '⚡ 4-DAY XENZ PROTOCOL! +40 BONUS ⚡';
+          gameState.bannerTimer = 1.9;
+          audio.playChime(5);
+          renderProtocolSteps(4);
+          setTimeout(() => {
+            if (gameState.isPlaying) {
+              gameState.protocolStreak = 0;
+              renderProtocolSteps(0);
+            }
+          }, 750);
+        } else {
+          renderProtocolSteps(gameState.protocolStreak);
+        }
+
+        updateHUD();
+      }
+
+      function renderProtocolSteps(count) {
+        streakBadge.textContent = `${Math.min(count, 4)}/4`;
+        daySteps.forEach((stepEl, idx) => {
+          if (idx < count) {
+            stepEl.className = 'h-6 rounded-lg bg-emerald-500 border border-emerald-600 flex flex-col items-center justify-center leading-none shadow-sm scale-105 transition-all';
+            stepEl.children[0].className = 'text-[9px] font-black text-white';
+            stepEl.children[1].className = 'text-[7.5px] font-extrabold text-emerald-100';
+          } else {
+            stepEl.className = 'h-6 rounded-lg bg-slate-200/90 border border-slate-300 flex flex-col items-center justify-center leading-none transition-all';
+            stepEl.children[0].className = 'text-[9px] font-black text-slate-700';
+            stepEl.children[1].className = 'text-[7.5px] font-bold text-slate-500';
+          }
+        });
+      }
+
+      function formatClock(seconds) {
+        const s = Math.max(0, Math.ceil(seconds));
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${rem < 10 ? '0' : ''}${rem}`;
+      }
+
+      function updateHUD() {
+        hudScore.textContent = gameState.score.toLocaleString();
+        hudCows.textContent = String(gameState.cowsCharged);
+        liveTierPill.textContent = getGiftTier(gameState.score).pillText;
+
+        const sec = Math.max(0, Math.ceil(gameState.timeLeft));
+        hudTimer.textContent = formatClock(sec);
+
+        if (sec <= 10 && sec > 0) {
+          hudTimer.classList.remove('text-orange-600');
+          hudTimer.classList.add('text-red-600', 'animate-pulse');
+          timerPill.classList.add('border-red-400', 'bg-red-50/95');
+        } else {
+          hudTimer.classList.add('text-orange-600');
+          hudTimer.classList.remove('text-red-600', 'animate-pulse');
+          timerPill.classList.remove('border-red-400', 'bg-red-50/95');
+        }
+      }
+
+      // --- CANVAS DRAWING ---
+      function drawSkyScene() {
+        const sunX = width * 0.84;
+        const sunY = height * 0.17;
+        const sunGrad = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 64);
+        sunGrad.addColorStop(0, 'rgba(254, 240, 138, 0.96)');
+        sunGrad.addColorStop(0.5, 'rgba(253, 224, 71, 0.34)');
+        sunGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = sunGrad;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 64, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.84)';
+        for (const c of gameState.clouds) {
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.scale(c.scale, c.scale);
+          ctx.beginPath();
+          ctx.arc(0, 0, 22, 0, Math.PI * 2);
+          ctx.arc(20, -6, 26, 0, Math.PI * 2);
+          ctx.arc(44, 0, 20, 0, Math.PI * 2);
+          ctx.arc(22, 8, 22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.moveTo(0, height);
+        ctx.lineTo(0, height - 92);
+        ctx.quadraticCurveTo(width * 0.3, height - 134, width * 0.65, height - 94);
+        ctx.quadraticCurveTo(width * 0.86, height - 74, width, height - 104);
+        ctx.lineTo(width, height);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.moveTo(0, height);
+        ctx.lineTo(0, height - 60);
+        ctx.quadraticCurveTo(width * 0.5, height - 98, width, height - 56);
+        ctx.lineTo(width, height);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawFlyingCow(cow) {
+        const cx = cow.x;
+        const cy = cow.y;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Star Aura or Charged Aura
+        if (cow.charged) {
+          const aura = ctx.createRadialGradient(0, 0, 8, 0, 0, 52);
+          aura.addColorStop(0, 'rgba(250, 204, 21, 0.72)');
+          aura.addColorStop(0.65, 'rgba(34, 197, 94, 0.25)');
+          aura.addColorStop(1, 'rgba(34, 197, 94, 0)');
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(0, 0, 52, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (cow.isStar) {
+          const starAura = ctx.createRadialGradient(0, 0, 6, 0, 0, 46);
+          starAura.addColorStop(0, 'rgba(253, 224, 71, 0.65)');
+          starAura.addColorStop(1, 'rgba(253, 224, 71, 0)');
+          ctx.fillStyle = starAura;
+          ctx.beginPath();
+          ctx.arc(0, 0, 46, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Battery Meter above Cow
+        const bw = cow.isStar ? 46 : 42;
+        const bh = 15;
+        const bx = -bw / 2;
+        const by = -45;
+
+        ctx.fillStyle = cow.isStar ? 'rgba(120, 53, 15, 0.92)' : 'rgba(15, 23, 42, 0.86)';
+        ctx.beginPath();
+        ctx.roundRect(bx - 2, by - 2, bw + 4, bh + 4, 5);
+        ctx.fill();
+        ctx.fillRect(bx + bw + 2, by + 3, 3.5, bh - 6);
+
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 3);
+        ctx.fill();
+
+        const barColor = cow.charged ? '#22C55E' : (cow.isStar ? '#FACC15' : (cow.batteryLevel > 0.25 ? '#FB923C' : '#EF4444'));
+        ctx.fillStyle = barColor;
+        ctx.beginPath();
+        ctx.roundRect(bx + 2, by + 2, (bw - 4) * cow.batteryLevel, bh - 4, 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 8.5px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(cow.charged ? '100% ⚡' : (cow.isStar ? '★ +60' : '+25 LOW'), 0, by + 11);
+
+        // Slightly more compact scale for ultra-challenge precision
+        const sc = cow.isStar ? 0.86 : 0.92;
+        ctx.scale(cow.dir * sc, sc);
+
+        // Superhero Cape when charged
+        if (cow.charged) {
+          const flutter = Math.sin(cow.wingPhase * 2) * 5;
+          ctx.fillStyle = '#EF4444';
+          ctx.beginPath();
+          ctx.moveTo(-6, -12);
+          ctx.quadraticCurveTo(-34, -22 + flutter, -48, -6 - flutter);
+          ctx.lineTo(-34, 8 + flutter);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#FACC15';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        // Wings
+        const flap = Math.sin(cow.wingPhase) * (cow.charged ? 15 : 9);
+        ctx.fillStyle = cow.charged ? '#FEF08A' : (cow.isStar ? '#FDE68A' : '#F8FAFC');
+        ctx.strokeStyle = cow.charged || cow.isStar ? '#F59E0B' : '#94A3B8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-4, -8);
+        ctx.quadraticCurveTo(-22, -34 + flap, -2, -26 + flap * 0.6);
+        ctx.quadraticCurveTo(8, -20, 4, -8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Legs
+        ctx.fillStyle = '#F8FAFC';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-24, 12, 8, 13, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.roundRect(12, 12, 8, 13, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Body (Golden tint for ★ Star High-Yield Cattle)
+        ctx.fillStyle = cow.isStar ? '#FEF9C3' : '#FFFFFF';
+        ctx.strokeStyle = cow.isStar ? '#B45309' : '#1E293B';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.ellipse(-2, 2, 28, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Spots
+        ctx.fillStyle = cow.isStar ? '#D97706' : '#1E293B';
+        ctx.beginPath();
+        ctx.ellipse(-10, -2, 8, 6, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(6, 6, 6, 4.5, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Udder
+        ctx.fillStyle = '#F472B6';
+        ctx.beginPath();
+        ctx.arc(-8, 17, cow.charged ? 7.5 : 5, 0, Math.PI);
+        ctx.fill();
+
+        // Head
+        ctx.fillStyle = cow.isStar ? '#FEF9C3' : '#FFFFFF';
+        ctx.strokeStyle = cow.isStar ? '#B45309' : '#1E293B';
+        ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        ctx.roundRect(18, -15, 22, 20, 9);
+        ctx.fill();
+        ctx.stroke();
+
+        // Horns
+        ctx.fillStyle = '#FDE047';
+        ctx.beginPath();
+        ctx.moveTo(22, -15);
+        ctx.lineTo(19, -23);
+        ctx.lineTo(26, -15);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Ear
+        ctx.fillStyle = '#F8FAFC';
+        ctx.beginPath();
+        ctx.ellipse(17, -9, 6, 3.5, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Muzzle
+        ctx.fillStyle = '#FBCFE8';
+        ctx.beginPath();
+        ctx.roundRect(27, -4, 15, 11, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#831843';
+        ctx.beginPath();
+        ctx.arc(32, 1.5, 1.3, 0, Math.PI * 2);
+        ctx.arc(37, 1.5, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Eye
+        if (cow.charged) {
+          ctx.strokeStyle = '#0F172A';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(28, -8, 3.2, Math.PI, 0);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = '#0F172A';
+          ctx.beginPath();
+          ctx.arc(28, -8, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#CBD5E1';
+          ctx.fillRect(25, -11, 6, 3);
+        }
+
+        ctx.restore();
+      }
+
+      function drawBeams() {
+        for (const b of gameState.beams) {
+          if (b.trail.length > 1) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
+            ctx.lineWidth = 9;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(b.trail[0].x, b.trail[0].y);
+            for (let i = 1; i < b.trail.length; i++) {
+              ctx.lineTo(b.trail[i].x, b.trail[i].y);
+            }
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.lineWidth = 3.5;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          const grad = ctx.createRadialGradient(b.x, b.y, 2, b.x, b.y, b.radius + 6);
+          grad.addColorStop(0, '#FFFFFF');
+          grad.addColorStop(0.45, '#FACC15');
+          grad.addColorStop(0.85, '#FF5500');
+          grad.addColorStop(1, 'rgba(255, 85, 0, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.radius + 6, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#0038A8';
+          ctx.font = 'bold 11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('⚡', b.x, b.y + 4);
+        }
+      }
+
+      function drawParticlesAndPopups() {
+        for (const p of gameState.particles) {
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        for (const ft of gameState.floatingTexts) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ft.alpha);
+          ctx.font = '800 16px Fredoka, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        if (gameState.bannerTimer > 0) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, gameState.bannerTimer * 1.4);
+          const bw = Math.min(width - 24, 340);
+          const bh = 40;
+          const bx = (width - bw) / 2;
+          const by = height * 0.25;
+
+          ctx.fillStyle = '#EA580C';
+          ctx.strokeStyle = '#FEF08A';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, bw, bh, 14);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '700 13.5px Fredoka, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(gameState.bannerText, width / 2, by + 25);
+          ctx.restore();
+        }
+      }
+
+      // --- SIMULATION LOOP ---
+      function update(dt) {
+        for (const c of gameState.clouds) {
+          c.x += c.speed * dt;
+          if (c.x - 60 > width) c.x = -70;
+        }
+
+        if (!gameState.isPlaying) return;
+
+        // Bottle cooldown timer
+        if (gameState.cooldownRemaining > 0) {
+          gameState.cooldownRemaining = Math.max(0, gameState.cooldownRemaining - dt);
+          updateCooldownUI();
+        }
+
+        // Strict 60-second countdown
+        gameState.timeLeft -= dt;
+        const wholeSec = Math.max(0, Math.ceil(gameState.timeLeft));
+
+        if (wholeSec < gameState.lastWholeSecond) {
+          gameState.lastWholeSecond = wholeSec;
+          if (wholeSec <= 10 && wholeSec > 0) {
+            audio.playTick(false);
+          }
+        }
+
+        if (gameState.timeLeft <= 0) {
+          gameState.timeLeft = 0;
+          updateHUD();
+          audio.playTick(true);
+          finishRound();
+          return;
+        }
+        updateHUD();
+
+        // High-frequency multi-cow wave spawns
+        gameState.spawnTimer -= dt;
+        const activeUncharged = gameState.cows.filter(c => !c.charged).length;
+        if (gameState.spawnTimer <= 0 || activeUncharged === 0) {
+          spawnDifficultyWave(false);
+          const progress = getElapsedRatio();
+          gameState.spawnTimer = Math.max(0.78, 1.48 - progress * 0.55);
+        }
+
+        const laneMinY = 144;
+        const laneMaxY = Math.max(235, height - 260);
+
+        for (let i = gameState.cows.length - 1; i >= 0; i--) {
+          const cow = gameState.cows[i];
+          cow.x += cow.dir * cow.speed * dt;
+          cow.wingPhase += (cow.charged ? 18 : 10) * dt;
+          cow.bobPhase += cow.bobFreq * dt;
+
+          const waveOffset = Math.sin(cow.bobPhase) * (cow.charged ? 6 : cow.bobAmp);
+          cow.y = Math.max(laneMinY, Math.min(laneMaxY, cow.baseY + waveOffset));
+
+          if ((cow.dir === 1 && cow.x > width + 88) || (cow.dir === -1 && cow.x < -88)) {
+            if (!cow.charged) {
+              // Miss penalty (-10 pts, min 0) + resets 4-cow protocol streak
+              gameState.score = Math.max(0, gameState.score - 10);
+              gameState.protocolStreak = 0;
+              renderProtocolSteps(0);
+              audio.playMissPenalty();
+
+              const edgeX = cow.dir === 1 ? width - 54 : 54;
+              gameState.floatingTexts.push({
+                x: edgeX,
+                y: cow.y,
+                text: '-10 MISSED!',
+                color: '#DC2626',
+                alpha: 1,
+                vy: -42
+              });
+              updateHUD();
+            }
+            gameState.cows.splice(i, 1);
+          }
+        }
+
+        for (let i = gameState.beams.length - 1; i >= 0; i--) {
+          const b = gameState.beams[i];
+          b.trail.push({ x: b.x, y: b.y });
+          if (b.trail.length > 6) b.trail.shift();
+
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+
+          let hit = false;
+          for (const cow of gameState.cows) {
+            if (!cow.charged && Math.hypot(b.x - cow.x, b.y - cow.y) < cow.hitRadius) {
+              onCowRecharged(cow, b.x, b.y);
+              hit = true;
+              break;
+            }
+          }
+
+          if (hit || b.y < -35 || b.x < -35 || b.x > width + 35 || b.y > height + 35) {
+            gameState.beams.splice(i, 1);
+          }
+        }
+
+        for (let i = gameState.particles.length - 1; i >= 0; i--) {
+          const p = gameState.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          p.alpha = p.life / 0.6;
+          if (p.life <= 0) gameState.particles.splice(i, 1);
+        }
+
+        for (let i = gameState.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = gameState.floatingTexts[i];
+          ft.y += ft.vy * dt;
+          ft.alpha -= dt * 1.15;
+          if (ft.alpha <= 0) gameState.floatingTexts.splice(i, 1);
+        }
+
+        if (gameState.bannerTimer > 0) {
+          gameState.bannerTimer -= dt;
+        }
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, width, height);
+        drawSkyScene();
+        drawBeams();
+        for (const cow of gameState.cows) {
+          drawFlyingCow(cow);
+        }
+        drawParticlesAndPopups();
+      }
+
+      function loop(ts) {
+        if (!gameState.lastTimestamp) gameState.lastTimestamp = ts;
+        const dt = Math.min((ts - gameState.lastTimestamp) / 1000, 0.05);
+        gameState.lastTimestamp = ts;
+
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      // --- START & FINISH ROUND ---
+      function handleFormSubmit(e) {
+        if (e) e.preventDefault();
+        if (!isSessionUnlocked()) return;
+
+        const check = validateRegistration(true);
+        if (!check.isValid) {
+          if (!check.data.name) playerNameInput.focus();
+          else if (!check.data.hq) playerHqInput.focus();
+          else if (!check.data.zone) playerZoneInput.focus();
+          else if (check.data.mobile.length !== 10) playerMobileInput.focus();
+          else if (!check.data.consent && playerConsentInput) playerConsentInput.focus();
+          return;
+        }
+
+        playerMobileInput.value = check.data.mobile;
+
+        // Unlock Audio & SpeechSynthesis inside direct user tap
+        audio.ensureContext();
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.getVoices(); } catch (err) {}
+        }
+
+        gameState.score = 0;
+        gameState.cowsCharged = 0;
+        gameState.protocolStreak = 0;
+        gameState.timeLeft = ROUND_SECONDS;
+        gameState.lastWholeSecond = ROUND_SECONDS;
+        gameState.cooldownRemaining = 0;
+        gameState.cows = [];
+        gameState.beams = [];
+        gameState.particles = [];
+        gameState.floatingTexts = [];
+        gameState.bannerTimer = 0;
+        gameState.spawnTimer = 0.85;
+        gameState.isPlaying = true;
+
+        updateCooldownUI();
+        startOverlay.classList.add('hidden');
+        gameoverOverlay.classList.add('hidden');
+        toastBanner.classList.add('hidden');
+        tapPromptPill.style.opacity = '1';
+
+        renderProtocolSteps(0);
+        updateHUD();
+        spawnDifficultyWave(true);
+        audio.playChime(1);
+      }
+
+      function finishRound() {
+        if (!gameState.isPlaying) return;
+        gameState.isPlaying = false;
+        gameState.cooldownRemaining = 0;
+        updateCooldownUI();
+
+        const { rec, tierInfo } = saveCompletedGameRecord();
+
+        giftTierCard.className = tierInfo.cardClass;
+        giftTierTitle.className = tierInfo.titleClass;
+        giftTierTitle.textContent = tierInfo.label;
+        giftTierSub.className = tierInfo.subClass;
+        giftTierSub.textContent = tierInfo.sub;
+        giftTierIcon.textContent = tierInfo.icon;
+
+        finalScoreEl.textContent = rec.score.toLocaleString();
+        finalCowsEl.textContent = String(rec.cowsCharged);
+        finNameEl.textContent = rec.name;
+        finRoleEl.textContent = rec.role;
+        finRoleEl.className = rec.role === 'Retailer' ? 'font-extrabold text-orange-700' : 'font-extrabold text-blue-800';
+        finHqEl.textContent = rec.hq;
+        finZoneEl.textContent = rec.zone;
+        finMobileEl.textContent = maskMobile(rec.mobile);
+
+        // Keep inline records drawer collapsed cleanly at start of finale
+        inlineRecordsDrawer.classList.add('hidden');
+        inlineRecordsChevron.textContent = '▼ Show Table';
+
+        gameoverOverlay.classList.remove('hidden');
+        gameoverOverlay.scrollTop = 0;
+        audio.playTalkingCowFinale(false);
+      }
+
+      // --- EVENT LISTENERS ---
+      passcodeUnlockForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const entered = (sePasscodeInput.value || '').trim();
+        const btn = document.getElementById('unlock-game-btn');
+        const showErr = (msg) => {
+          passcodeErrorMsg.textContent = msg;
+          passcodeErrorMsg.classList.remove('hidden');
+          sePasscodeInput.classList.remove('border-slate-300');
+          sePasscodeInput.classList.add('border-red-500', 'bg-red-50/40');
+          sePasscodeInput.focus();
+        };
+        const seName = (document.getElementById('se-name-input').value || '').trim();
+        if (!entered) { showErr('Enter the field password.'); return; }
+        if (seName.length < 2) { showErr('Enter the Name of SE (your name).'); document.getElementById('se-name-input').focus(); return; }
+        if (!getHoWebhookUrl()) { showErr('This game link is not connected to the Head Office sheet yet. Tell Head Office.'); return; }
+        const oldLabel = btn.innerHTML;
+        btn.disabled = true;
+        btn.textContent = 'Checking...';
+        try {
+          const res = await jsonpCall({ action: 'auth', pass: entered });
+          if (res && res.ok === true) {
+            try { sessionStorage.setItem(PASS_KEY, entered); sessionStorage.setItem(SE_KEY, seName.slice(0, 60)); } catch (err) {}
+            unlockFieldAccess();
+          } else {
+            showErr('Wrong password. Ask your manager for the field password.');
+          }
+        } catch (err) {
+          showErr('No internet / cannot reach Head Office. Connect to the internet and try again.');
+        }
+        btn.disabled = false;
+        btn.innerHTML = oldLabel;
+      });
+
+      sePasscodeInput.addEventListener('input', () => {
+        passcodeErrorMsg.classList.add('hidden');
+        sePasscodeInput.classList.remove('border-red-500', 'bg-red-50/40');
+        sePasscodeInput.classList.add('border-slate-300');
+      });
+
+      togglePasscodeVisBtn.addEventListener('click', () => {
+        const isHidden = sePasscodeInput.type === 'password';
+        sePasscodeInput.type = isHidden ? 'text' : 'password';
+        togglePasscodeVisBtn.textContent = isHidden ? '🙈 Hide' : '👁️ Show';
+      });
+
+      toggleChangePasscodeBtn.addEventListener('click', () => {
+        changePasscodePanel.classList.toggle('hidden');
+        passcodeChangeStatus.classList.add('hidden');
+      });
+
+      saveNewPasscodeBtn.addEventListener('click', () => {
+        const currentEntered = (currentPasscodeVerify.value || '').trim();
+        const nextPasscode = (newPasscodeInput.value || '').trim();
+        const activePasscode = getStoredFieldPasscode();
+
+        if (currentEntered.toUpperCase() !== activePasscode.toUpperCase()) {
+          showPasscodeChangeStatus('⚠️ Current passcode does not match.', true);
+          return;
+        }
+        if (nextPasscode.length < 4) {
+          showPasscodeChangeStatus('⚠️ New passcode must be at least 4 characters.', true);
+          return;
+        }
+        try {
+          localStorage.setItem(PASSCODE_STORAGE_KEY, nextPasscode);
+          currentPasscodeVerify.value = '';
+          newPasscodeInput.value = '';
+          sePasscodeInput.value = nextPasscode;
+          showPasscodeChangeStatus(`✅ Custom passcode saved: ${nextPasscode}`, false);
+        } catch (err) {
+          showPasscodeChangeStatus('⚠️ Could not save custom passcode in this browser.', true);
+        }
+      });
+
+      resetDefaultPasscodeBtn.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(PASSCODE_STORAGE_KEY);
+        } catch (err) {}
+        currentPasscodeVerify.value = '';
+        newPasscodeInput.value = '';
+        sePasscodeInput.value = DEFAULT_PASSCODE;
+        showPasscodeChangeStatus(`✅ Reset to default passcode: ${DEFAULT_PASSCODE}`, false);
+      });
+
+      lockGameHudBtn.addEventListener('click', lockFieldAccess);
+      lockGameStartBtn.addEventListener('click', lockFieldAccess);
+
+      registrationForm.addEventListener('submit', handleFormSubmit);
+
+      function onRoleTap(e) {
+        const btn = e.target.closest('button[data-role]');
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        setRole(btn.getAttribute('data-role'));
+      }
+
+      roleToggleGroup.addEventListener('click', onRoleTap);
+      roleToggleGroup.addEventListener('pointerup', onRoleTap);
+      roleDoctorBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); setRole('Doctor'); });
+      roleRetailerBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); setRole('Retailer'); });
+
+      [playerNameInput, playerHqInput, playerZoneInput, playerMobileInput].forEach(el => {
+        ['input', 'change', 'keyup', 'paste', 'blur'].forEach(evt => {
+          el.addEventListener(evt, () => {
+            if (el === playerMobileInput && evt === 'blur') {
+              const cleaned = cleanMobileDigits(playerMobileInput.value);
+              if (cleaned) playerMobileInput.value = cleaned;
+            }
+            validateRegistration(false);
+          });
+        });
+      });
+
+      playerConsentInput.addEventListener('change', () => validateRegistration(false));
+
+      clearFormBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        resetFormForNextPlayer();
+      });
+
+      bottleBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        fireXenzEnergy();
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!gameState.isPlaying) return;
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        fireXenzEnergy(e.clientX - rect.left, e.clientY - rect.top);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && gameState.isPlaying) {
+          e.preventDefault();
+          fireXenzEnergy();
+        }
+      });
+
+      replayVoiceBtn.addEventListener('click', () => {
+        audio.playTalkingCowFinale(true);
+      });
+
+      soundToggleBtn.addEventListener('click', () => audio.toggleMute());
+
+      toggleInlineRecordsBtn.addEventListener('click', () => {
+        const isHidden = inlineRecordsDrawer.classList.contains('hidden');
+        inlineRecordsDrawer.classList.toggle('hidden');
+        inlineRecordsChevron.textContent = isHidden ? '▲ Hide Table' : '▼ Show Table';
+      });
+
+      nextPlayerBtn.addEventListener('click', () => {
+        audio.stopTalkingCow();
+        gameoverOverlay.classList.add('hidden');
+        resetFormForNextPlayer();
+        startOverlay.classList.remove('hidden');
+        startOverlay.scrollTop = 0;
+      });
+
+      copyWhatsappBtn.addEventListener('click', () => handleCopyWhatsApp(toastBanner));
+      copyExcelRowBtn.addEventListener('click', () => handleCopyExcelRow(toastBanner));
+      downloadCsvBtn.addEventListener('click', () => handleDownloadCSV(toastBanner));
+
+      modalCopyWaBtn.addEventListener('click', () => handleCopyWhatsApp(modalToast));
+      modalCopyExcelBtn.addEventListener('click', () => handleCopyExcelRow(modalToast));
+      modalDownloadCsvBtn.addEventListener('click', () => handleDownloadCSV(modalToast));
+
+      toggleHoSetupBtn.addEventListener('click', () => {
+        hoSetupInstructions.classList.toggle('hidden');
+      });
+
+      saveHoWebhookBtn.addEventListener('click', () => {
+        const val = (hoWebhookUrlInput.value || '').trim();
+        try {
+          if (val) {
+            localStorage.setItem(HO_WEBHOOK_STORAGE_KEY, val);
+            showToast(modalToast, '✅ Head Office Master Sheet URL saved!');
+          } else {
+            localStorage.removeItem(HO_WEBHOOK_STORAGE_KEY);
+            showToast(modalToast, 'ℹ️ Head Office URL cleared.');
+          }
+        } catch (err) {}
+        updateHoSyncUI();
+      });
+
+      copyAppsScriptBtn.addEventListener('click', () => {
+        const appsScriptCode = "/**\n * XENZ Sky Boost - Head Office backend (free, runs inside your Google Sheet).\n *\n * >>> THE FIELD PASSWORD IS SET JUST BELOW. To change it, edit it here, then\n *     Deploy > Manage deployments > pencil icon > Version: New version > Deploy. <<<\n *\n * Tabs created automatically:\n *   Players      - one row per play (all executives, all states, all months). A customer can play any number of times.\n *   Leaderboard  - live CUSTOMER ranking for the CURRENT month, best score first (formula - do not type in it)\n *\n * Menu \"XENZ Admin\" (top of the sheet): Monthly report + Download everything.\n *\n * Privacy: the web link only accepts new plays and answers \"is the password right?\".\n * There is NO way to read the sheet's data through the link. The data is visible only to people you share the Google Sheet with.\n */\nvar PASSCODE = 'CHANGE-THIS-PASSWORD';\nvar TZ = 'Asia/Kolkata';\n\nvar PLAYERS = 'Players';\nvar BOARD = 'Leaderboard';\nvar HEADERS = ['Timestamp', 'Player_Name', 'HQ', 'Zone', 'Mobile_Number', 'Role', 'Consent_Given',\n  'Cattle_Recharged', 'Score', 'HO_Gift_Tier', 'Record_ID', 'Month', 'Play_No', 'SE_Name'];\nvar COL = { MOBILE: 4, SCORE: 8, ID: 10, MONTH: 11 }; // 0-based positions inside HEADERS\n\nfunction passOk_(p) {\n  return String(p || '').trim().toUpperCase() === String(PASSCODE).trim().toUpperCase();\n}\n\nfunction norm_(m) { return String(m || '').replace(/\\D/g, '').slice(-10); }\nfunction key_(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }\n\n/** Text typed by a person goes into the sheet as plain text (never run as a formula). */\nfunction safe_(v, max) {\n  var s = String(v === undefined || v === null ? '' : v).replace(/[\\r\\n\\t]+/g, ' ').trim().slice(0, max || 100);\n  return /^[=+\\-@]/.test(s) ? \"'\" + s : s;\n}\n\nfunction month_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM'); }\nfunction monthOf_(v) {\n  if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM');\n  return String(v || '').trim();\n}\n\nfunction sheet_(name, header) {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var sh = ss.getSheetByName(name);\n  if (!sh) {\n    sh = ss.insertSheet(name);\n    if (header) {\n      sh.appendRow(header);\n      sh.getRange(1, 1, 1, header.length).setFontWeight('bold').setBackground('#1e3a8a').setFontColor('#ffffff');\n      sh.setFrozenRows(1);\n    }\n  }\n  return sh;\n}\n\nfunction ensureBoard_() {\n  var b = sheet_(BOARD, null);\n  if (b.getRange('A1').getValue() === '') {\n    SpreadsheetApp.getActiveSpreadsheet().setSpreadsheetTimeZone(TZ);\n    b.getRange('A1:H1').setValues([['Rank', 'Mobile_Number', 'Customer', 'Role', 'HQ', 'Zone', 'Best_Score', 'Plays']])\n      .setFontWeight('bold').setBackground('#1e3a8a').setFontColor('#ffffff');\n    b.setFrozenRows(1);\n    // One row per customer for the current month: best score and number of plays.\n    b.getRange('B2').setFormula(\n      '=IFERROR(QUERY(' + PLAYERS + '!A2:N, \"select E,B,F,C,D,max(I),count(I) where L = \\'\"&TEXT(TODAY(),\"yyyy-mm\")&\"\\' ' +\n      'group by E,B,F,C,D order by max(I) desc\", 0), \"\")');\n    b.getRange('A2').setFormula('=ARRAYFORMULA(IF(B2:B=\"\",,ROW(B2:B)-1))');\n  }\n}\n\nfunction allRows_(sh) {\n  var last = sh.getLastRow();\n  if (last < 2) return [];\n  return sh.getRange(2, 1, last - 1, HEADERS.length).getValues();\n}\n\nfunction out_(obj, cb) {\n  var s = JSON.stringify(obj);\n  if (cb && /^[A-Za-z_][A-Za-z0-9_]{0,40}$/.test(cb)) {\n    return ContentService.createTextOutput(cb + '(' + s + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);\n  }\n  return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.JSON);\n}\n\n/** Phone asks: ?action=auth&pass=...  ->  {ok:true|false}.  Nothing else can be read through this link. */\nfunction doGet(e) {\n  var p = (e && e.parameter) || {};\n  var cb = p.callback;\n  if (p.action === 'auth') return out_({ ok: passOk_(p.pass) }, cb);\n  return out_({ status: 'ok', app: 'xenz-sky-boost' }, cb);\n}\n\n/** Phone sends a finished game. No limit on how many times a customer plays. */\nfunction doPost(e) {\n  var lock = LockService.getScriptLock();\n  lock.waitLock(20000);\n  try {\n    var d = JSON.parse(e.postData.contents);\n    if (!passOk_(d.pass)) return out_({ status: 'rejected', reason: 'bad_pass' });\n    var mobile = norm_(d.mobile);\n    if (mobile.length !== 10) return out_({ status: 'rejected', reason: 'bad_mobile' });\n\n    var sh = sheet_(PLAYERS, HEADERS);\n    ensureBoard_();\n    sh.getRange('E:E').setNumberFormat('@');\n    sh.getRange('L:L').setNumberFormat('@');\n    var rows = allRows_(sh);\n\n    // Same record re-sent after a bad network? Ignore silently.\n    if (rows.some(function (r) { return String(r[COL.ID]) === String(d.id); })) return out_({ status: 'ok', note: 'already_saved' });\n\n    var month = month_();\n    var playNo = rows.filter(function (r) { return norm_(r[COL.MOBILE]) === mobile && monthOf_(r[COL.MONTH]) === month; }).length + 1;\n    sh.appendRow([safe_(d.timestamp, 40), safe_(d.name), safe_(d.hq), safe_(d.zone), mobile, safe_(d.role, 20), safe_(d.consentGiven, 10),\n      Number(d.cowsCharged) || 0, Number(d.score) || 0, safe_(d.giftTier, 40), safe_(d.id, 60), month, playNo, safe_(d.se, 60)]);\n    return out_({ status: 'ok', playNo: playNo });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\n/* ------------------------------------------------------------------ */\n/* Monthly report (pure function, so it can be tested)                  */\n/* ------------------------------------------------------------------ */\n\nfunction round1_(n) { return Math.round(n * 10) / 10; }\n\nfunction buildReport_(rows, month) {\n  var inMonth = rows.filter(function (r) { return monthOf_(r[COL.MONTH]) === month && norm_(r[COL.MOBILE]).length === 10; });\n\n  // Customers: one row per mobile number, ranked by best score of the month\n  var cust = {};\n  inMonth.forEach(function (r) {\n    var m = norm_(r[COL.MOBILE]);\n    var c = cust[m] || (cust[m] = { plays: 0, best: -1, total: 0, row: null });\n    var sc = Number(r[COL.SCORE]) || 0;\n    c.plays++; c.total += sc;\n    if (sc > c.best) { c.best = sc; c.row = r; }\n  });\n  var list = Object.keys(cust).map(function (m) { return { m: m, c: cust[m] }; });\n  list.sort(function (a, b) { return b.c.best - a.c.best || b.c.plays - a.c.plays; });\n  var customers = [['Rank', 'Customer', 'Role', 'HQ', 'Zone', 'Mobile', 'Best Score', 'Gift Tier (best play)', 'Plays', 'Average Score', 'Sales Executive (best play)']];\n  list.forEach(function (x, i) {\n    var r = x.c.row;\n    customers.push([i + 1, r[1], r[5], r[2], r[3], x.m, x.c.best, r[9], x.c.plays, round1_(x.c.total / x.c.plays), r[13] || '(not given)']);\n  });\n\n  // Every single play, best score first (filter and sort freely in Excel)\n  var sorted = inMonth.slice().sort(function (a, b) { return (Number(b[COL.SCORE]) || 0) - (Number(a[COL.SCORE]) || 0); });\n  var plays = [HEADERS.slice(0, 10).concat(['Play_No', 'SE_Name'])];\n  sorted.forEach(function (r) {\n    plays.push([r[0], r[1], r[2], r[3], norm_(r[COL.MOBILE]), r[5], r[6], r[7], Number(r[COL.SCORE]) || 0, r[9], r[12], r[13]]);\n  });\n\n  // HQ & Zone\n  var zn = {};\n  inMonth.forEach(function (r) {\n    var k = key_(r[3]) + '|' + key_(r[2]);\n    var z = zn[k] || (zn[k] = { zone: r[3], hq: r[2], plays: 0, total: 0, best: 0, all: {} });\n    var sc = Number(r[COL.SCORE]) || 0;\n    z.plays++; z.total += sc; if (sc > z.best) z.best = sc; z.all[norm_(r[COL.MOBILE])] = 1;\n  });\n  var zList = Object.keys(zn).map(function (k) { return zn[k]; });\n  zList.sort(function (a, b) { return String(a.zone).localeCompare(String(b.zone)) || String(a.hq).localeCompare(String(b.hq)); });\n  var zones = [['Zone', 'HQ', 'Total Plays', 'Customers', 'Avg Score', 'Best Score']];\n  zList.forEach(function (z) {\n    zones.push([z.zone, z.hq, z.plays, Object.keys(z.all).length, round1_(z.total / z.plays), z.best]);\n  });\n\n  return { customers: customers, plays: plays, zones: zones, count: inMonth.length, people: list.length };\n}\n\n/* ------------------------------------------------------------------ */\n/* Admin menu inside the Google Sheet                                   */\n/* ------------------------------------------------------------------ */\n\nfunction onOpen() {\n  SpreadsheetApp.getUi().createMenu('XENZ Admin')\n    .addItem('Monthly report (Excel)...', 'xenzMonthlyReport')\n    .addItem('Download everything (Excel)', 'xenzDownloadAll')\n    .addToUi();\n}\n\nfunction linkDialog_(title, intro, id) {\n  var base = 'https://docs.google.com/spreadsheets/d/' + id;\n  var html = '<div style=\"font-family:Arial,sans-serif;font-size:14px;line-height:1.6\">' + intro +\n    '<p><a href=\"' + base + '/export?format=xlsx\" target=\"_blank\" style=\"background:#1e3a8a;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold\">Download Excel (.xlsx)<\\/a><\\/p>' +\n    '<p><a href=\"' + base + '/edit\" target=\"_blank\">Or open it in Google Sheets<\\/a><\\/p>' +\n    '<p style=\"color:#666;font-size:12px\">Only you can open these links (sign in with this Google account). ' +\n    'To put a password on the downloaded Excel file: Excel -> File -> Info -> Protect Workbook -> Encrypt with Password.<\\/p><\\/div>';\n  SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutput(html).setWidth(460).setHeight(300), title);\n}\n\nfunction xenzDownloadAll() {\n  linkDialog_('Download everything', '<p>All plays, all months, in one Excel file.<\\/p>', SpreadsheetApp.getActiveSpreadsheet().getId());\n}\n\nfunction xenzMonthlyReport() {\n  var ui = SpreadsheetApp.getUi();\n  var resp = ui.prompt('Monthly report', 'Which month? Type it like 2027-01 (year-month).', ui.ButtonSet.OK_CANCEL);\n  if (resp.getSelectedButton() !== ui.Button.OK) return;\n  var month = String(resp.getResponseText() || '').trim();\n  if (!/^\\d{4}-(0[1-9]|1[0-2])$/.test(month)) { ui.alert('Please type the month like 2027-01'); return; }\n\n  var rep = buildReport_(allRows_(sheet_(PLAYERS, HEADERS)), month);\n  if (!rep.count) { ui.alert('No plays found for ' + month + '.'); return; }\n\n  // A new file is private to you by default. Do not share it with \"Anyone with the link\".\n  var out = SpreadsheetApp.create('XENZ Report ' + month);\n  var tabs = [['Customers', rep.customers], ['All Plays', rep.plays], ['HQ & Zone', rep.zones]];\n  tabs.forEach(function (t, i) {\n    var sh = i === 0 ? out.getSheets()[0].setName(t[0]) : out.insertSheet(t[0]);\n    var data = t[1];\n    if (t[0] === 'Customers') sh.getRange(1, 6, data.length, 1).setNumberFormat('@');\n    if (t[0] === 'All Plays') sh.getRange(1, 5, data.length, 1).setNumberFormat('@');\n    sh.getRange(1, 1, data.length, data[0].length).setValues(data);\n    sh.getRange(1, 1, 1, data[0].length).setFontWeight('bold').setBackground('#1e3a8a').setFontColor('#ffffff');\n    sh.setFrozenRows(1);\n  });\n  linkDialog_('Report ready: ' + month,\n    '<p><b>' + rep.people + ' customers<\\/b>, ' + rep.count + ' plays in ' + month + '. Tabs: Customers (ranking), All Plays, HQ &amp; Zone.<\\/p>', out.getId());\n}\n";
+        copyToClipboard(appsScriptCode, modalToast, '📋 Google Apps Script copied! Paste into HO Sheet → Extensions → Apps Script.');
+      });
+
+      syncAllPendingBtn.addEventListener('click', () => syncAllPendingRecords(modalToast));
+
+      openRecordsHudBtn.addEventListener('click', () => {
+        refreshAllRecordViews();
+        recordsModal.classList.remove('hidden');
+      });
+
+      openRecordsStartBtn.addEventListener('click', () => {
+        refreshAllRecordViews();
+        recordsModal.classList.remove('hidden');
+      });
+
+      if (closeRecordsModalBtn) {
+        closeRecordsModalBtn.addEventListener('click', () => {
+          recordsModal.classList.add('hidden');
+        });
+      }
+
+      if (clearAllRecordsBtn) {
+        clearAllRecordsBtn.addEventListener('click', () => {
+          recordsList = [];
+          lastCompletedRecord = null;
+          persistRecords(recordsList);
+          showToast(modalToast, '🗑️ All saved local records cleared.');
+        });
+      }
+
+      window.onload = function () {
+        resizeCanvas();
+        initClouds();
+        refreshAllRecordViews();
+        resetFormForNextPlayer();
+        if (isSessionUnlocked()) {
+          passwordLockOverlay.classList.add('hidden');
+          startOverlay.classList.remove('hidden');
+        } else {
+          passwordLockOverlay.classList.remove('hidden');
+          startOverlay.classList.add('hidden');
+        }
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
